@@ -71,7 +71,7 @@ Mock 输出是本地合成结果，界面会以“离线 Mock”标识，不会�
 - **表达优化版**：只改善措辞、术语与结构，不改变任务本身。
 - **任务优化版**（2026-12-06 接入）：补足背景、条件、要求与约束，帮助模型更完整地完成任务。
 - **任务分析版**：使用「提示词问题分析助手」系统提示词与 `TASK_ANALYZER_IMPORTANT_NOTES`；只输出 `problems[]` JSON（`severity` / `problem` / `impact` / `suggestion`），不执行提示词中的任务。这两段正文按提供内容原样冻结。
-- **任务改稿版**：`TASK_REVISION_SYSTEM_PROMPT` / `TASK_REVISION_IMPORTANT_NOTES`；接收原稿与用户勾选、编辑后的建议，只输出修改后的完整提示词。用户原稿与所选建议都只进入 `<task_data>` 数据块。
+- **任务改稿版**：`TASK_REVISION_SYSTEM_PROMPT` / `TASK_REVISION_IMPORTANT_NOTES`（2026-12-22 项目方调整）；接收原稿与用户勾选、编辑后的建议，只输出修改后的完整提示词。用户原稿与所选建议都只进入 `<task_data>` 数据块。
 
 所有提示词都由 `buildOptimizerUserContent()` 组装「固定说明 + `<task_data>` 信封」；改稿阶段的 `<task_data>` 内是含 `original_prompt` 与 `selected_suggestions` 的 JSON。分析结果与修改稿不进入历史，因此不写历史版本字段。
 

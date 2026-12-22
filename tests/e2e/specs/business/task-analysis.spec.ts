@@ -130,6 +130,8 @@ test.describe('[ANLS] 任务优化 · 问题分析与选择性改稿', { tag: ['
       messages: Array<{ role: string; content: string }>;
     };
     expect(revisionCall.messages[0].content).toContain('提示词修订助手');
+    expect(revisionCall.messages[0].content).toContain('理解用户提出的特定改进方向');
+    expect(revisionCall.messages[0].content).not.toContain('[待确认]');
     expect(revisionCall.messages[1].content).toContain('selected_suggestions');
     expect(revisionCall.messages[1].content).toContain('补充受众、汇报目的与决策事项。');
     expect(revisionCall.messages[1].content).toContain('没有说明汇报的受众和目的');

@@ -43,7 +43,7 @@ src/
 
 - 两个模式：`expression`（表达优化）改善措辞、术语与结构；`task`（任务优化）补足背景、条件、要求与约束。
 - 任务分析使用给定的冻结文本：`TASK_ANALYZER_SYSTEM_PROMPT`（提示词问题分析助手，只输出 `problems[]` JSON）与 `TASK_ANALYZER_IMPORTANT_NOTES`（任务边界、内容隔离、意图保持、动态分析、建议生成、输出要求），保持提供时原文，不复用优化提示词。
-- 任务改稿使用 `TASK_REVISION_SYSTEM_PROMPT` 与 `TASK_REVISION_IMPORTANT_NOTES`。输入是原稿与用户勾选、编辑后的建议，只输出修改后的完整提示词。
+- 任务改稿使用 `TASK_REVISION_SYSTEM_PROMPT` 与 `TASK_REVISION_IMPORTANT_NOTES`（2026-12-22 项目方调整，`task-revision@1.0.0`）。输入是原稿与用户勾选、编辑后的建议，只输出修改后的完整提示词。
 - `PromptSlot` 包含 `expression`、`task`、`taskAnalysis`、`taskRevision`；四个槽位都登记在 `PROMPT_VERSIONS`，由 `ACTIVE_PROMPT_REFS` 指向，App 与提供方从 `PROMPT_VARIANTS` 读取。任务分析 / 改稿不写历史，因此不记录历史版本字段。
 - `PROMPT_VERSIONS` 保存冻结的版本条目，包含正文与版本元数据；`ACTIVE_PROMPT_REFS` 指向当前版本。
 - 升级提示词时新增版本条目并切换指针，不修改已发布版本的正文与元数据。提示词正文内的“版本”行属于原文，不是应用版本号。
