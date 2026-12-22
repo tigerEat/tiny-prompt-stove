@@ -1,7 +1,7 @@
 import { AppError } from '../utils/errors';
 import { PROMPT_VARIANTS, buildOptimizerUserContent } from '../prompts/optimizer';
 import { requestDeepSeek } from './deepseek-core';
-import { resolvePromptMode } from './prompt-request';
+import { resolvePromptSlot } from './prompt-request';
 import type { ModelProvider } from './types';
 
 export const deepseekProvider: ModelProvider = {
@@ -13,12 +13,13 @@ export const deepseekProvider: ModelProvider = {
     const apiKey = input.apiKey?.trim();
     if (!apiKey) throw new AppError('auth');
 
-    const mode = resolvePromptMode(input);
+    const promptSlot = resolvePromptSlot(input);
+    const variant = PROMPT_VARIANTS[promptSlot];
 
     const result = await requestDeepSeek({
       apiKey,
-      systemPrompt: PROMPT_VARIANTS[mode].systemPrompt,
-      userContent: buildOptimizerUserContent(input.prompt, mode),
+      systemPrompt: variant.systemPrompt,
+      userContent: buildOptimizerUserContent(input.prompt, variant),
       thinking: input.thinking,
       signal,
       onDelta: input.onDelta,

@@ -1,4 +1,4 @@
-# E2E 用例清单（v1 · 49 条）
+# E2E 用例清单（v1 · 54 条）
 
 - 方案与规范：[e2e-strategy.md](e2e-strategy.md)
 - 代码：[tests/e2e](../../tests/e2e/README.md)
@@ -10,9 +10,9 @@
 | 套件 | 数量 | 优先级 | 默认门禁 |
 | --- | --- | --- | --- |
 | 冒烟 `@smoke` | 3 | P0 | PR |
-| 关键业务 `@business` | 14 | P0 × 6、P1 × 8 | PR（P0）、master/nightly |
-| 回归 `@regression` | 32 | P1 × 24、P2 × 8 | master/nightly |
-| 合计 | 49 | P0 × 9、P1 × 32、P2 × 8 | — |
+| 关键业务 `@business` | 18 | P0 × 10、P1 × 8 | PR（P0）、master/nightly |
+| 回归 `@regression` | 33 | P1 × 25、P2 × 8 | master/nightly |
+| 合计 | 54 | P0 × 13、P1 × 33、P2 × 8 | — |
 
 ## 冒烟测试（3）
 
@@ -22,7 +22,7 @@
 | SMK-02 | P0 | `smoke/app-boot.spec.ts` | 离线 Mock 闭环 | 切 Mock → 输入 → 优化 → 结果与模式标记 → 保存成功 → 历史 1 条 → 刷新后仍在、结果为空白态 |
 | SMK-03 | P0 | `smoke/app-boot.spec.ts` | 语言与主题 | 中→英、标题/lang 更新；dark→system→light；刷新后语言与主题保持 |
 
-## 关键业务流程（14）
+## 关键业务流程（18）
 
 | ID | 优先级 | 文件 | 场景 | 关键断言 |
 | --- | --- | --- | --- | --- |
@@ -40,8 +40,12 @@
 | FLOW-12 | P1 | `business/providers.spec.ts` | Anthropic 配置与契约 | 设置显示默认模型；开启深度思考；请求带 `x-api-key`、版本头、直连头、system、user、`thinking` 与 `max_tokens`；思考流展示并进历史；刷新后 Key / 模型 / 思考保持 |
 | FLOW-13 | P1 | `business/providers.spec.ts` | Qwen 配置与契约 | 设置显示默认模型并可修改；开启深度思考；请求带 Bearer、模型、system / user 消息、`<task_data>` 与 `enable_thinking`；思考流展示并进历史；刷新后 Key / 模型 / 思考保持 |
 | FLOW-14 | P1 | `business/providers.spec.ts` | Kimi 配置与契约 | 设置显示默认模型并可修改；开启深度思考；请求带 Bearer、模型、system / user 消息、`<task_data>` 与 `thinking.type`；思考流展示并进历史；刷新后 Key / 模型 / 思考保持 |
+| FLOW-15 | P0 | `business/task-analysis.spec.ts` | 任务分析入口 | 「分析问题」只在任务优化模式出现；空输入、无 Key 或表达模式不可用 |
+| FLOW-16 | P0 | `business/task-analysis.spec.ts` | 分析 → 编辑 → 模型改稿 | 任务分析提示词与重要说明请求契约；非法 severity / 非法 JSON 不渲染；问题按关键→重要→次要排序；建议可编辑与恢复；仅发送勾选与编辑后的建议；模型改稿加载态、diff 高亮、撤销保留选择与编辑；不写历史 |
+| FLOW-17 | P0 | `business/task-analysis.spec.ts` | 非法分析结果重试 | 非法 JSON / 未知 severity 显示格式错误、不渲染卡片；重试成功后显示 4 张卡片；不写历史 |
+| FLOW-18 | P0 | `business/task-analysis.spec.ts` | 取消模型改稿 | 改稿中可停止；回到建议列表并保留编辑；不显示修改稿；不写历史 |
 
-## 回归测试（32）
+## 回归测试（33）
 
 ### 布局（2）
 
@@ -96,13 +100,14 @@
 | REG-38 | P1 | `regression/errors.spec.ts` | 非法 JSON | 服务错误文案；详情含 “not valid JSON”；无历史 |
 | REG-39 | P1 | `regression/errors.spec.ts` | 流中错误帧 | SSE `error` 帧映射为服务错误；详情含上游消息；无历史 |
 
-### 响应式（3，移动项目 390×844）
+### 响应式（4，移动项目 390×844）
 
 | ID | 优先级 | 文件 | 场景 | 关键断言 |
 | --- | --- | --- | --- | --- |
 | REG-50 | P1 | `regression/mobile.spec.ts` | 移动布局 | 历史栏与分隔把手隐藏、历史按钮可见、主题/语言/状态隐藏、底部操作条；Mock 优化成功；抽屉 1 条 |
 | REG-51 | P1 | `regression/mobile.spec.ts` | 移动设置外观 | 主题切换立即生效；切英文；关闭后英文界面；刷新后标题/主题保持 |
 | REG-52 | P1 | `regression/mobile.spec.ts` | 移动历史回放 | 抽屉 2 条；点击回填并自动关闭；再次打开/关闭正常 |
+| REG-55 | P1 | `regression/mobile.spec.ts` | 移动任务分析 | 任务优化模式底部出现「分析问题」；Mock 分析后固定应用栏可用；应用后显示复制 / 撤销；无横向溢出；撤销回建议列表并关闭分析 |
 
 ### 容错（1）
 

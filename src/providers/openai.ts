@@ -1,7 +1,7 @@
 import { AppError } from '../utils/errors';
 import { PROMPT_VARIANTS, buildOptimizerUserContent } from '../prompts/optimizer';
 import { requestOpenAI } from './openai-core';
-import { resolvePromptMode } from './prompt-request';
+import { resolvePromptSlot } from './prompt-request';
 import type { ModelProvider } from './types';
 
 const DEFAULT_MODEL = 'gpt-5-mini';
@@ -18,12 +18,13 @@ export const openaiProvider: ModelProvider = {
     if (!apiKey) throw new AppError('auth');
 
     const model = input.model?.trim() || DEFAULT_MODEL;
-    const mode = resolvePromptMode(input);
+    const promptSlot = resolvePromptSlot(input);
+    const variant = PROMPT_VARIANTS[promptSlot];
     const result = await requestOpenAI({
       apiKey,
       model,
-      systemPrompt: PROMPT_VARIANTS[mode].systemPrompt,
-      userContent: buildOptimizerUserContent(input.prompt, mode),
+      systemPrompt: variant.systemPrompt,
+      userContent: buildOptimizerUserContent(input.prompt, variant),
       signal,
       onDelta: input.onDelta,
     });

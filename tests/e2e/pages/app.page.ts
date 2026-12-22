@@ -71,6 +71,44 @@ export class AppPage {
   readonly cancelButton: Locator;
   readonly resultOpenSettings: Locator;
 
+  readonly analyzeButton: Locator;
+  readonly mobileAnalyze: Locator;
+  readonly taskAnalysisPane: Locator;
+  readonly analysisTitle: Locator;
+  readonly analysisMeta: Locator;
+  readonly analysisLoading: Locator;
+  readonly analysisError: Locator;
+  readonly analysisErrorMessage: Locator;
+  readonly analysisRetry: Locator;
+  readonly analysisReview: Locator;
+  readonly analysisProblem: Locator;
+  readonly analysisCheckboxes: Locator;
+  readonly analysisSuggestionInput: Locator;
+  readonly analysisDone: Locator;
+  readonly analysisRestore: Locator;
+  readonly analysisEdited: Locator;
+  readonly analysisEmptySuggestion: Locator;
+  readonly analysisSelectionSummary: Locator;
+  readonly analysisApply: Locator;
+  readonly analysisApplyError: Locator;
+  readonly analysisDraft: Locator;
+  readonly analysisDraftText: Locator;
+  readonly analysisDiffInsert: Locator;
+  readonly analysisCopy: Locator;
+  readonly analysisUndo: Locator;
+  readonly analysisClose: Locator;
+  readonly analysisReanalyze: Locator;
+  readonly analysisStop: Locator;
+  readonly analysisRevisionLoading: Locator;
+  readonly analysisRevisionStop: Locator;
+  readonly mobileAnalysisApply: Locator;
+  readonly mobileAnalysisCopy: Locator;
+  readonly mobileAnalysisUndo: Locator;
+  readonly mobileAnalysisStop: Locator;
+  readonly mobileRevisionStop: Locator;
+  readonly mobileAnalysisRetry: Locator;
+  readonly mobileAnalysisClose: Locator;
+
   readonly historyRailRoot: Locator;
   readonly historyDialogRoot: Locator;
   readonly mobileActionbar: Locator;
@@ -143,6 +181,44 @@ export class AppPage {
     this.retryButton = page.getByTestId('retry-button');
     this.cancelButton = page.getByTestId('cancel-button');
     this.resultOpenSettings = page.getByTestId('result-open-settings');
+
+    this.analyzeButton = page.getByTestId('analyze-button');
+    this.mobileAnalyze = page.getByTestId('mobile-analyze');
+    this.taskAnalysisPane = page.getByTestId('task-analysis-pane');
+    this.analysisTitle = page.getByTestId('analysis-title');
+    this.analysisMeta = page.getByTestId('analysis-meta');
+    this.analysisLoading = page.getByTestId('analysis-loading');
+    this.analysisError = page.getByTestId('analysis-error');
+    this.analysisErrorMessage = page.getByTestId('analysis-error-message');
+    this.analysisRetry = page.getByTestId('analysis-retry');
+    this.analysisReview = page.getByTestId('analysis-review');
+    this.analysisProblem = page.getByTestId('analysis-problem');
+    this.analysisCheckboxes = page.getByTestId('analysis-checkbox');
+    this.analysisSuggestionInput = page.getByTestId('analysis-suggestion-input');
+    this.analysisDone = page.getByTestId('analysis-done');
+    this.analysisRestore = page.getByTestId('analysis-restore');
+    this.analysisEdited = page.getByTestId('analysis-edited');
+    this.analysisEmptySuggestion = page.getByTestId('analysis-empty-suggestion');
+    this.analysisSelectionSummary = page.getByTestId('analysis-selection-summary');
+    this.analysisApply = page.getByTestId('analysis-apply');
+    this.analysisApplyError = page.getByTestId('analysis-apply-error');
+    this.analysisDraft = page.getByTestId('analysis-draft');
+    this.analysisDraftText = page.getByTestId('analysis-draft-text');
+    this.analysisDiffInsert = page.getByTestId('analysis-diff-insert');
+    this.analysisCopy = page.getByTestId('analysis-copy');
+    this.analysisUndo = page.getByTestId('analysis-undo');
+    this.analysisClose = page.getByTestId('analysis-close');
+    this.analysisReanalyze = page.getByTestId('analysis-reanalyze');
+    this.analysisStop = page.getByTestId('analysis-stop');
+    this.analysisRevisionLoading = page.getByTestId('revision-loading');
+    this.analysisRevisionStop = page.getByTestId('revision-stop');
+    this.mobileAnalysisApply = page.getByTestId('mobile-analysis-apply');
+    this.mobileAnalysisCopy = page.getByTestId('mobile-analysis-copy');
+    this.mobileAnalysisUndo = page.getByTestId('mobile-analysis-undo');
+    this.mobileAnalysisStop = page.getByTestId('mobile-analysis-stop');
+    this.mobileRevisionStop = page.getByTestId('mobile-revision-stop');
+    this.mobileAnalysisRetry = page.getByTestId('mobile-analysis-retry');
+    this.mobileAnalysisClose = page.getByTestId('mobile-analysis-close');
 
     this.historyRailRoot = page.getByTestId('history-rail');
     this.historyDialogRoot = page.getByTestId('history-dialog');
@@ -218,6 +294,10 @@ export class AppPage {
   async optimize(prompt?: string): Promise<void> {
     if (prompt !== undefined) await this.setPrompt(prompt);
     await this.optimizeButton.click();
+  }
+
+  analysisCheckbox(index: number): Locator {
+    return this.analysisCheckboxes.nth(index);
   }
 
   async expectStatus(text: string): Promise<void> {

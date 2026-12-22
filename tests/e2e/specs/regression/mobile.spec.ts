@@ -64,4 +64,35 @@ test.describe('[REG] 移动端布局与抽屉', { tag: ['@regression', '@p1'] },
     await app.openHistorySheet();
     await app.closeHistorySheet();
   });
+
+  test('[REG-55] 移动端任务分析入口、固定应用栏与撤销', async ({ app }) => {
+    await seedAppState(app.page, { settings: { modelId: 'mock', mode: 'task' } });
+    await app.setPrompt(PROMPTS.task);
+
+    const mobileAnalyze = app.mobileAnalyze;
+    await expect(mobileAnalyze).toBeVisible();
+    await expect(mobileAnalyze).toBeEnabled();
+    await mobileAnalyze.click();
+
+    await expect(app.analysisReview).toBeVisible();
+    await expect(app.analysisProblem).toHaveCount(4);
+    const apply = app.mobileAnalysisApply;
+    await expect(apply).toBeVisible();
+    await expect(apply).toBeEnabled();
+    const overflow = await app.page.evaluate(() => ({
+      document: document.documentElement.scrollWidth,
+      viewport: document.documentElement.clientWidth,
+    }));
+    expect(overflow.document).toBeLessThanOrEqual(overflow.viewport + 1);
+
+    await apply.click();
+    await expect(app.analysisDraft).toBeVisible();
+    await expect(app.mobileAnalysisCopy).toBeVisible();
+    await app.mobileAnalysisUndo.click();
+    await expect(app.analysisReview).toBeVisible();
+
+    await app.analysisClose.click();
+    await expect(app.resultPane).toBeVisible();
+    await expect(app.mobileAnalyze).toBeVisible();
+  });
 });

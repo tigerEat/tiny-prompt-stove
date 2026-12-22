@@ -9,6 +9,7 @@ export type AppErrorCode =
   | 'empty'
   | 'filtered'
   | 'storage'
+  | 'invalid'
   | 'unknown';
 
 export class AppError extends Error {

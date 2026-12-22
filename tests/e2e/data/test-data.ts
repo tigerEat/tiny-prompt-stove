@@ -109,6 +109,7 @@ export const UI = {
     errorNetwork: '网络错误，请检查网络连接。',
     errorEmpty: '模型返回了空结果。',
     errorFiltered: '内容被安全策略拦截。',
+    errorInvalid: '模型返回的内容格式不正确，请重试。',
     storageWarning: '本地存储不可用，历史与设置只在当前会话保留。',
   },
   en: {

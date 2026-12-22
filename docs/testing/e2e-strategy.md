@@ -1,6 +1,6 @@
 # 小炉子 — Playwright E2E 测试方案
 
-- 现状：Playwright 1.65、49 条用例、桌面 + 移动两个项目。
+- 现状：Playwright 1.65、54 条用例、桌面 + 移动两个项目。
 - 用例代码：[tests/e2e](../../tests/e2e/README.md)
 - 逐条用例清单：[e2e-cases.md](e2e-cases.md)
 - 配置文件：[playwright.config.ts](../../playwright.config.ts)
@@ -49,13 +49,14 @@ E2E 不调用真实 DeepSeek / OpenAI / Anthropic / Qwen / Kimi，也不判分�
 | Key / 数据泄露 | 隐私与信任 | FLOW-01、FLOW-08、FLOW-11～FLOW-14、全局网络隔离 |
 | i18n/主题/响应式回退 | 可访问性与演示失败 | SMK-03、REG-22、REG-23、REG-50～REG-52 |
 | 本地存储不可用 | 白屏或数据假成功 | REG-60 |
+| 任务分析 / 改稿契约漂移或选集错乱 | 非法 JSON 被渲染、未选建议被发送、编辑或选择丢失 | FLOW-15～FLOW-18、REG-55 |
 
 ### 2.2 优先级定义
 
 | 优先级 | 定义 | 门禁 | 当前数量 |
 | --- | --- | --- | --- |
-| P0 | 核心闭环、数据安全、关键设置；失败即阻断交付 | PR 门禁（`@smoke` + `@p0`） | 9 |
-| P1 | 重要回归与常用分支；失败需在合并前或当晚修复 | master、nightly、发布前 | 32 |
+| P0 | 核心闭环、数据安全、关键设置；失败即阻断交付 | PR 门禁（`@smoke` + `@p0`） | 13 |
+| P1 | 重要回归与常用分支；失败需在合并前或当晚修复 | master、nightly、发布前 | 33 |
 | P2 | 低频边界、容错与可维护性；允许夜间发现 | nightly、发布前 | 8 |
 
 标签与优先级同时存在：`@smoke` 是最小快速集，`@p0` 是业务阻断级；PR 门禁取并集。
@@ -65,9 +66,9 @@ E2E 不调用真实 DeepSeek / OpenAI / Anthropic / Qwen / Kimi，也不判分�
 | 套件 | 标签 | 用例数 | 内容 | 何时跑 |
 | --- | --- | --- | --- | --- |
 | 冒烟 | `@smoke` | 3 | 首屏、Mock 闭环与刷新留存、语言/主题 | 每次 PR、每次本地改动 |
-| 关键业务 | `@business` | 14 | DeepSeek 契约、OpenAI / Anthropic / Qwen / Kimi 配置与请求契约、流式呈现、失败重试、取消、任务模式、历史、Key 生命周期、设置持久化 | PR 的 P0 子集；master/nightly 全量 |
-| 回归 | `@regression` | 32 | 输入、结果状态、Markdown 预览、代码块高亮/嵌套复制、设置、错误映射、英文/主题、移动端、双栏宽度、存储降级 | master/nightly、发布前 |
-| 全量 | 无 | 49 | 桌面 46 + 移动 3 | master、nightly、发布前 |
+| 关键业务 | `@business` | 18 | DeepSeek 契约、OpenAI / Anthropic / Qwen / Kimi 配置与请求契约、流式呈现、失败重试、取消、任务模式、任务分析 / 选择性模型改稿、历史、Key 生命周期、设置持久化 | PR 的 P0 子集；master/nightly 全量 |
+| 回归 | `@regression` | 33 | 输入、结果状态、Markdown 预览、代码块高亮/嵌套复制、设置、错误映射、英文/主题、移动端、双栏宽度、存储降级 | master/nightly、发布前 |
+| 全量 | 无 | 54 | 桌面 50 + 移动 4 | master、nightly、发布前 |
 
 ## 3. 用例组织与命名规范
 
@@ -178,10 +179,10 @@ tests/e2e/
 | --- | --- |
 | `pnpm test:e2e:install` | 安装 Chromium（首次） |
 | `pnpm test:e2e:smoke` | 3 条冒烟 |
-| `pnpm test:e2e:critical` | PR 门禁：`@smoke` + `@p0`，9 条 |
-| `pnpm test:e2e:business` | 14 条关键业务 |
-| `pnpm test:e2e:regression` | 32 条回归（含移动端） |
-| `pnpm test:e2e` | 全量 49 条 |
+| `pnpm test:e2e:critical` | PR 门禁：`@smoke` + `@p0`，13 条 |
+| `pnpm test:e2e:business` | 18 条关键业务 |
+| `pnpm test:e2e:regression` | 33 条回归（含移动端） |
+| `pnpm test:e2e` | 全量 54 条 |
 | `pnpm test:e2e:preview` | build 后对生产构建跑全量 |
 | `pnpm test:e2e:ui` / `:headed` | UI 模式 / 有头调试 |
 | `pnpm test:e2e:report` | 打开 HTML 报告 |
@@ -209,11 +210,11 @@ tests/e2e/
 
 | 触发 | 套件 | 目标 |
 | --- | --- | --- |
-| `pull_request` → `master` | `pnpm test:e2e:critical`（9 条） | 阻断核心回归，目标 ≤ 3 分钟 |
-| `push` → `master` | 全量 49 条 | 合并后回归（不发布） |
-| 版本 Tag `v*.*.*` 推送（由 `deploy-pages.yml` 调用） | 全量 49 条 | 发布门禁；失败则阻止 Pages 发布 |
-| 每日 18:00 UTC（02:00 北京） | 全量 49 条 | 夜间回归与 Flake 观察 |
-| `workflow_dispatch` | 全量 49 条 | 手动验证 |
+| `pull_request` → `master` | `pnpm test:e2e:critical`（13 条） | 阻断核心回归，目标 ≤ 3 分钟 |
+| `push` → `master` | 全量 54 条 | 合并后回归（不发布） |
+| 版本 Tag `v*.*.*` 推送（由 `deploy-pages.yml` 调用） | 全量 54 条 | 发布门禁；失败则阻止 Pages 发布 |
+| 每日 18:00 UTC（02:00 北京） | 全量 54 条 | 夜间回归与 Flake 观察 |
+| `workflow_dispatch` | 全量 54 条 | 手动验证 |
 
 步骤：checkout → pnpm/Node 22 → `pnpm install --frozen-lockfile` → 缓存并安装
 Chromium → `pnpm typecheck:e2e` → `pnpm build` → 按事件运行套件 → 上传
@@ -299,8 +300,8 @@ Chromium → `pnpm typecheck:e2e` → `pnpm build` → 按事件运行套件 →
 ```bash
 pnpm install
 pnpm test:e2e:install
-pnpm test:e2e:critical        # 9 条，先确认门禁
-pnpm test:e2e                 # 49 条全量
+pnpm test:e2e:critical        # 13 条，先确认门禁
+pnpm test:e2e                 # 54 条全量
 pnpm test:e2e:preview         # 生产构建全量
 pnpm test:e2e:report          # 查看 HTML 报告
 ```

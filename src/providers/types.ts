@@ -1,4 +1,4 @@
-import type { PromptMode } from '../prompts/optimizer';
+import type { PromptMode, PromptSlot } from '../prompts/optimizer';
 
 export const PROVIDER_IDS = [
   'deepseek-flash',
@@ -30,6 +30,8 @@ export interface OptimizeInput {
   thinking: boolean;
   /** Which system prompt variant to run; defaults to expression. */
   mode?: PromptMode;
+  /** Optional prompt slot override for task analysis / revision requests. */
+  promptSlot?: PromptSlot;
   /** Receives every chunk as it arrives; providers without streaming may ignore it. */
   onDelta?: (delta: StreamDelta) => void;
 }

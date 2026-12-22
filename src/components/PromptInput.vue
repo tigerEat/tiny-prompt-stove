@@ -6,7 +6,10 @@ import type { PromptMode } from '../prompts/optimizer';
 const props = defineProps<{
   modelValue: string;
   canOptimize: boolean;
+  canAnalyze: boolean;
   optimizing: boolean;
+  analyzing: boolean;
+  locked?: boolean;
   keyMissing: boolean;
   mode: PromptMode;
   taskAvailable: boolean;
@@ -16,6 +19,7 @@ const emit = defineEmits<{
   'update:modelValue': [value: string];
   'update:mode': [value: PromptMode];
   optimize: [];
+  analyze: [];
   example: [];
   clear: [];
   'open-settings': [];
@@ -35,6 +39,7 @@ function onInput(event: Event): void {
 }
 
 function selectMode(next: PromptMode): void {
+  if (props.locked) return;
   if (next === 'task' && !props.taskAvailable) return;
   if (next !== props.mode) emit('update:mode', next);
 }
@@ -59,6 +64,7 @@ function onKeydown(event: KeyboardEvent): void {
             :class="{ selected: mode === 'expression' }"
             :aria-pressed="mode === 'expression'"
             :title="t('mode.expressionHint')"
+            :disabled="locked"
             @click="selectMode('expression')"
           >
             {{ t('mode.expression') }}
@@ -68,7 +74,7 @@ function onKeydown(event: KeyboardEvent): void {
             data-testid="mode-task"
             :class="{ selected: mode === 'task' }"
             :aria-pressed="mode === 'task'"
-            :disabled="!taskAvailable"
+            :disabled="!taskAvailable || locked"
             :title="taskAvailable ? t('mode.taskHint') : t('mode.taskPending')"
             @click="selectMode('task')"
           >
@@ -85,6 +91,7 @@ function onKeydown(event: KeyboardEvent): void {
         :value="modelValue"
         :placeholder="t('input.placeholder')"
         spellcheck="false"
+        :readonly="locked"
         aria-describedby="prompt-count"
         @input="onInput"
         @keydown="onKeydown"
@@ -93,10 +100,10 @@ function onKeydown(event: KeyboardEvent): void {
 
     <div class="pane-foot">
       <div class="foot-links">
-        <button v-if="!modelValue" type="button" class="link-btn" data-testid="input-reset" @click="emit('example')">
+        <button v-if="!modelValue" type="button" class="link-btn" data-testid="input-reset" :disabled="locked" @click="emit('example')">
           {{ t('input.example') }}
         </button>
-        <button v-else type="button" class="link-btn" data-testid="input-reset" @click="emit('clear')">
+        <button v-else type="button" class="link-btn" data-testid="input-reset" :disabled="locked" @click="emit('clear')">
           {{ t('input.clear') }}
         </button>
       </div>
@@ -115,6 +122,16 @@ function onKeydown(event: KeyboardEvent): void {
             {{ t('input.emptyHint') }}
           </span>
           <span v-else-if="canOptimize && !optimizing" class="shortcut">{{ t('input.shortcut') }}</span>
+          <button
+            v-if="mode === 'task'"
+            type="button"
+            class="btn btn-secondary btn-lg analyze-button"
+            data-testid="analyze-button"
+            :disabled="locked || analyzing || !canAnalyze"
+            @click="emit('analyze')"
+          >
+            {{ analyzing ? t('analysis.analyzingLabel') : t('analysis.trigger') }}
+          </button>
           <button
             type="button"
             class="btn btn-primary btn-lg"
@@ -289,6 +306,10 @@ textarea::placeholder {
   opacity: 0.82;
 }
 
+textarea[readonly] {
+  cursor: default;
+}
+
 .pane-foot {
   display: flex;
   align-items: center;
@@ -326,6 +347,12 @@ textarea::placeholder {
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
   letter-spacing: 0.02em;
+}
+
+.analyze-button {
+  height: 44px;
+  padding: 0 18px;
+  font-size: var(--text-sm);
 }
 
 @media (max-width: 767px) {

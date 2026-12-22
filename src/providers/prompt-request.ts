@@ -1,5 +1,5 @@
 import { AppError } from '../utils/errors';
-import { isPromptVariantReady, type PromptMode } from '../prompts/optimizer';
+import { isPromptSlotReady, type PromptSlot } from '../prompts/optimizer';
 import type { OptimizeInput, StreamDelta } from './types';
 
 /** Fields every provider core needs after the prompt layer has assembled the turn. */
@@ -25,11 +25,11 @@ export interface ProviderResult {
   truncated: boolean;
 }
 
-/** Validates that the selected prompt mode has a system prompt before calling a provider. */
-export function resolvePromptMode(input: OptimizeInput): PromptMode {
-  const mode = input.mode ?? 'expression';
-  if (!isPromptVariantReady(mode)) {
-    throw new AppError('request', `Prompt mode "${mode}" is not configured.`);
+/** Resolves the prompt slot for any provider request, including task features. */
+export function resolvePromptSlot(input: OptimizeInput): PromptSlot {
+  const slot = input.promptSlot ?? input.mode ?? 'expression';
+  if (!isPromptSlotReady(slot)) {
+    throw new AppError('request', `Prompt slot "${slot}" is not configured.`);
   }
-  return mode;
+  return slot;
 }

@@ -7,14 +7,17 @@ import HistoryPanel from './components/HistoryPanel.vue';
 import PromptInput from './components/PromptInput.vue';
 import ResultPane from './components/ResultPane.vue';
 import SettingsDialog from './components/SettingsDialog.vue';
+import TaskAnalysisPane from './components/TaskAnalysisPane.vue';
 import { useHistory } from './composables/useHistory';
 import { useOptimizer } from './composables/useOptimizer';
 import { usePaneResize } from './composables/usePaneResize';
 import { useSettings } from './composables/useSettings';
+import { useTaskAnalysis } from './composables/useTaskAnalysis';
 import type { HistoryEntry } from './db/database';
 import { PROMPT_VARIANTS, isPromptVariantReady, type PromptMode } from './prompts/optimizer';
 import { getProvider } from './providers/registry';
 import type { ProviderId } from './providers/types';
+import { copyText } from './utils/clipboard';
 
 const { t, locale } = useI18n();
 
@@ -39,6 +42,24 @@ const {
 
 const { phase, result, error, original, liveReasoning, liveText, run, cancel, reset, setFromHistory } =
   useOptimizer();
+
+const {
+  active: analysisActive,
+  analyzing: analysisLoading,
+  analysisError: analysisFailure,
+  applying: revisionLoading,
+  draft: analysisDraft,
+  problems: analysisProblems,
+  selectedCount: analysisSelectedCount,
+  canApply: canApplyAnalysis,
+  analyze: runAnalysis,
+  cancelAnalysis,
+  close: closeAnalysis,
+  applySelected: applyAnalysis,
+  cancelApply,
+  discardDraft,
+  retryAnalysis,
+} = useTaskAnalysis();
 
 const input = ref('');
 const settingsOpen = ref(false);
@@ -67,6 +88,9 @@ const resultPromptVersion = ref<string | undefined>(undefined);
 const saveStatus = ref<'none' | 'saved' | 'failed' | 'fromHistory'>('none');
 
 const taskAvailable = computed(() => isPromptVariantReady('task'));
+const taskAnalysisAvailable = computed(
+  () => isPromptVariantReady('task') && PROMPT_VARIANTS.taskAnalysis.systemPrompt.trim().length > 0,
+);
 
 const storageWarning = computed(
   () => settingsStorageError.value || historyStorageError.value,
@@ -77,11 +101,29 @@ const canOptimize = computed(
     input.value.trim().length > 0 &&
     isKeyReady.value &&
     phase.value !== 'loading' &&
+    !analysisActive.value &&
     (settings.mode === 'expression' || taskAvailable.value),
+);
+
+const canAnalyze = computed(
+  () =>
+    input.value.trim().length > 0 &&
+    isKeyReady.value &&
+    phase.value !== 'loading' &&
+    !analysisActive.value &&
+    settings.mode === 'task' &&
+    taskAvailable.value &&
+    taskAnalysisAvailable.value,
 );
 
 const optimizing = computed(() => phase.value === 'loading');
 const keyMissing = computed(() => !isKeyReady.value);
+const analysisSelectionSummary = computed(() =>
+  t('analysis.selectedSummary', {
+    selected: analysisSelectedCount.value,
+    total: analysisProblems.value.length,
+  }),
+);
 
 onMounted(async () => {
   window.addEventListener('keydown', onWindowKeydown);
@@ -95,10 +137,17 @@ onBeforeUnmount(() => {
 /** Esc stops an in-flight request; dialogs keep priority over the shortcut. */
 function onWindowKeydown(event: KeyboardEvent): void {
   if (event.key !== 'Escape' || event.defaultPrevented) return;
-  if (phase.value !== 'loading') return;
   if (document.querySelector('dialog[open]')) return;
-  event.preventDefault();
-  cancel();
+  if (phase.value === 'loading') {
+    event.preventDefault();
+    cancel();
+  } else if (analysisLoading.value) {
+    event.preventDefault();
+    cancelAnalysis();
+  } else if (revisionLoading.value) {
+    event.preventDefault();
+    cancelApply();
+  }
 }
 
 watch(
@@ -115,6 +164,7 @@ async function openSettings(): Promise<void> {
 }
 
 async function openHistory(): Promise<void> {
+  if (analysisActive.value) return;
   await loadHistory();
   if (historyDialogRef.value && !historyDialogRef.value.open) {
     historyDialogRef.value.showModal();
@@ -137,7 +187,7 @@ function newId(): string {
 }
 
 async function optimize(): Promise<void> {
-  if (!canOptimize.value) return;
+  if (!canOptimize.value || analysisActive.value) return;
 
   const prompt = input.value.trim();
   const modelId = settings.modelId;
@@ -180,6 +230,24 @@ async function optimize(): Promise<void> {
   activeHistoryId.value = saved ? entry.id : null;
 }
 
+function analyzePrompt(): void {
+  if (!canAnalyze.value) return;
+  const prompt = input.value;
+  const modelId = settings.modelId;
+  const modelName = modelFor(modelId);
+  const provider = getProvider(modelId);
+  const modelLabel = [t(`models.${modelId}`), modelName].filter(Boolean).join(' · ');
+  void runAnalysis({
+    provider,
+    prompt,
+    apiKey: apiKeyFor(modelId),
+    model: modelName || undefined,
+    thinking: settings.thinking,
+    timeoutMs: settings.thinking ? 300000 : 60000,
+    modelLabel,
+  });
+}
+
 function cancelOptimize(): void {
   cancel();
 }
@@ -189,19 +257,24 @@ function retry(): void {
 }
 
 function updateInput(value: string): void {
+  if (analysisActive.value) return;
   input.value = value;
 }
 
 function changeMode(mode: PromptMode): void {
+  if (analysisActive.value) return;
   if (mode === 'task' && !taskAvailable.value) return;
   void persistMode(mode);
 }
 
 function fillExample(): void {
+  if (analysisActive.value) return;
   input.value = t('input.examplePrompt');
 }
 
 function clearWorkspace(): void {
+  if (analysisActive.value) return;
+  closeAnalysis();
   cancel();
   reset();
   input.value = '';
@@ -213,6 +286,7 @@ function clearWorkspace(): void {
 }
 
 function loadFromHistory(entry: HistoryEntry): void {
+  if (analysisActive.value) return;
   input.value = entry.original;
   setFromHistory(entry);
   resultAt.value = entry.createdAt;
@@ -248,6 +322,11 @@ async function confirmClearHistory(): Promise<void> {
   }
   confirmOpen.value = false;
 }
+
+async function copyAnalysisDraft(): Promise<void> {
+  if (analysisDraft.value === null) return;
+  await copyText(analysisDraft.value);
+}
 </script>
 
 <template>
@@ -259,18 +338,26 @@ async function confirmClearHistory(): Promise<void> {
       {{ t('storage.warning') }}
     </p>
 
-    <main class="workspace" :class="{ 'is-resizing': isResizing }" data-testid="workspace">
+    <main
+      class="workspace"
+      :class="{ 'is-resizing': isResizing, 'is-analysis': analysisActive }"
+      data-testid="workspace"
+    >
       <div ref="splitEl" class="split-panes" :style="splitStyle">
         <PromptInput
           :model-value="input"
           :can-optimize="canOptimize"
+          :can-analyze="canAnalyze"
           :optimizing="optimizing"
+          :analyzing="analysisLoading"
+          :locked="analysisActive"
           :key-missing="keyMissing"
           :mode="settings.mode"
           :task-available="taskAvailable"
           @update:model-value="updateInput"
           @update:mode="changeMode"
           @optimize="optimize"
+          @analyze="analyzePrompt"
           @example="fillExample"
           @clear="clearWorkspace"
           @open-settings="openSettings"
@@ -302,7 +389,9 @@ async function confirmClearHistory(): Promise<void> {
           @dblclick.prevent="resetSplit"
         ></div>
 
+        <TaskAnalysisPane v-if="analysisActive" />
         <ResultPane
+          v-else
           :phase="phase"
           :result="result"
           :error="error"
@@ -325,7 +414,13 @@ async function confirmClearHistory(): Promise<void> {
         />
       </div>
 
-      <aside class="history-rail" :aria-label="t('history.title')" data-testid="history-rail">
+      <aside
+        class="history-rail"
+        :class="{ 'is-analysis-busy': analysisLoading || revisionLoading }"
+        :aria-label="t('history.title')"
+        :inert="analysisActive"
+        data-testid="history-rail"
+      >
         <HistoryPanel
           :entries="entries"
           :active-id="activeHistoryId"
@@ -338,21 +433,156 @@ async function confirmClearHistory(): Promise<void> {
     </main>
 
     <div class="mobile-actionbar" data-testid="mobile-actionbar">
-      <div v-if="keyMissing" class="mobile-hint">
-        <span>{{ t('input.keyHint') }}</span>
-        <button type="button" class="link-btn" @click="openSettings">
-          {{ t('input.openSettings') }}
+      <template v-if="analysisActive">
+        <template v-if="analysisLoading">
+          <div class="mobile-hint">
+            <span role="status">{{ t('analysis.analyzingStatus') }}</span>
+          </div>
+          <button
+            type="button"
+            class="btn btn-secondary mobile-optimize"
+            data-testid="mobile-analysis-stop"
+            @click="cancelAnalysis"
+          >
+            {{ t('analysis.stopAnalyze') }}
+          </button>
+        </template>
+        <template v-else-if="revisionLoading">
+          <div class="mobile-hint">
+            <span role="status">{{ t('analysis.applyingStatus') }}</span>
+          </div>
+          <button
+            type="button"
+            class="btn btn-secondary mobile-optimize"
+            data-testid="mobile-revision-stop"
+            @click="cancelApply"
+          >
+            {{ t('analysis.stopRevision') }}
+          </button>
+        </template>
+        <template v-else-if="analysisDraft !== null">
+          <div class="mobile-hint">
+            <span>{{ t('analysis.draftNotice') }}</span>
+          </div>
+          <div class="mobile-bar-actions">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              data-testid="mobile-analysis-copy"
+              @click="copyAnalysisDraft"
+            >
+              {{ t('analysis.copy') }}
+            </button>
+            <button
+              type="button"
+              class="btn btn-primary"
+              data-testid="mobile-analysis-undo"
+              @click="discardDraft"
+            >
+              {{ t('analysis.undoApply') }}
+            </button>
+          </div>
+        </template>
+        <template v-else-if="analysisFailure">
+          <div class="mobile-hint">
+            <span>{{ t('analysis.errorTitle') }}</span>
+          </div>
+          <div class="mobile-bar-actions">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              data-testid="mobile-analysis-retry"
+              @click="retryAnalysis"
+            >
+              {{ t('common.retry') }}
+            </button>
+            <button
+              type="button"
+              class="btn btn-primary"
+              data-testid="mobile-analysis-close"
+              @click="closeAnalysis"
+            >
+              {{ t('analysis.close') }}
+            </button>
+          </div>
+        </template>
+        <template v-else-if="analysisProblems.length === 0">
+          <div class="mobile-hint">
+            <span>{{ t('analysis.emptyProblems') }}</span>
+          </div>
+          <div class="mobile-bar-actions">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              data-testid="mobile-analysis-reanalyze"
+              @click="retryAnalysis"
+            >
+              {{ t('analysis.reanalyze') }}
+            </button>
+            <button
+              type="button"
+              class="btn btn-primary"
+              data-testid="mobile-analysis-close"
+              @click="closeAnalysis"
+            >
+              {{ t('analysis.close') }}
+            </button>
+          </div>
+        </template>
+        <template v-else>
+          <div class="mobile-hint">
+            <span>{{ analysisSelectionSummary }}</span>
+            <span>{{ t('analysis.applyHint') }}</span>
+          </div>
+          <button
+            type="button"
+            class="btn btn-primary mobile-optimize"
+            data-testid="mobile-analysis-apply"
+            :disabled="!canApplyAnalysis"
+            @click="applyAnalysis"
+          >
+            {{ t('analysis.apply', { count: analysisSelectedCount }) }}
+          </button>
+        </template>
+      </template>
+      <template v-else>
+        <div v-if="keyMissing" class="mobile-hint">
+          <span>{{ t('input.keyHint') }}</span>
+          <button type="button" class="link-btn" @click="openSettings">
+            {{ t('input.openSettings') }}
+          </button>
+        </div>
+        <div v-if="settings.mode === 'task'" class="mobile-bar-actions">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            data-testid="mobile-analyze"
+            :disabled="!canAnalyze"
+            @click="analyzePrompt"
+          >
+            {{ t('analysis.trigger') }}
+          </button>
+          <button
+            type="button"
+            class="btn btn-primary"
+            data-testid="mobile-optimize"
+            :disabled="!canOptimize || optimizing"
+            @click="optimize"
+          >
+            {{ optimizing ? t('input.optimizing') : t('input.optimize') }}
+          </button>
+        </div>
+        <button
+          v-else
+          type="button"
+          class="btn btn-primary mobile-optimize"
+          data-testid="mobile-optimize"
+          :disabled="!canOptimize || optimizing"
+          @click="optimize"
+        >
+          {{ optimizing ? t('input.optimizing') : t('input.optimize') }}
         </button>
-      </div>
-      <button
-        type="button"
-        class="btn btn-primary mobile-optimize"
-        data-testid="mobile-optimize"
-        :disabled="!canOptimize || optimizing"
-        @click="optimize"
-      >
-        {{ optimizing ? t('input.optimizing') : t('input.optimize') }}
-      </button>
+      </template>
     </div>
   </div>
 
@@ -464,6 +694,10 @@ async function confirmClearHistory(): Promise<void> {
   background: var(--atmos-rail-veil);
 }
 
+.history-rail.is-analysis-busy {
+  opacity: 0.48;
+}
+
 .storage-banner {
   padding: 7px 24px;
   border-top: 1px solid var(--border-hairline);
@@ -545,13 +779,17 @@ async function confirmClearHistory(): Promise<void> {
     overflow: visible;
   }
 
-  .workspace {
-    display: flex;
-    flex-direction: column;
-    flex: none;
-    padding-bottom: 104px;
-    background-size: cover, 160px 160px;
-  }
+.workspace {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  padding-bottom: 104px;
+  background-size: cover, 160px 160px;
+}
+
+.workspace.is-analysis {
+  padding-bottom: 168px;
+}
 
   .split-panes {
     display: flex;
@@ -603,18 +841,31 @@ async function confirmClearHistory(): Promise<void> {
     background: var(--brand);
   }
 
-  .mobile-hint {
-    display: flex;
-    align-items: baseline;
-    gap: 6px;
-    color: var(--text-muted);
-    font-size: var(--text-xs);
-  }
+.mobile-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
 
-  .mobile-optimize {
-    width: 100%;
-    height: 44px;
-  }
+.mobile-optimize {
+  width: 100%;
+  height: 44px;
+}
+
+.mobile-bar-actions {
+  display: flex;
+  flex: 1;
+  gap: 8px;
+  width: 100%;
+}
+
+.mobile-bar-actions .btn {
+  flex: 1;
+  height: 44px;
+}
 
   .history-dialog {
     inset: auto 0 0 0;
