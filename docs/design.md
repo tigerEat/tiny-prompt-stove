@@ -39,11 +39,11 @@ src/
 
 ## 3. 提示词接缝
 
-提示词接缝在 [src/prompts/optimizer.ts](../src/prompts/optimizer.ts)：它持有公共类型、注册表、当前指针与用户消息信封。提示词正文按版本冻结在 [src/prompts/versions/](../src/prompts/versions/)，每个版本一个模块（`expression-1.0.0.ts`、`task-1.0.0.ts`、`task-analysis-1.0.0.ts`、`task-analysis-1.1.0.ts`、`task-revision-1.0.0.ts`、`task-revision-1.1.0.ts`），导出含正文与元数据的 `PromptVersion`。App 与提供方通过 `PROMPT_VARIANTS` 读取当前生效版本。
+提示词接缝在 [src/prompts/optimizer.ts](../src/prompts/optimizer.ts)：它持有公共类型、注册表、当前指针与用户消息信封。提示词正文按版本冻结在 [src/prompts/versions/](../src/prompts/versions/)，每个版本一个模块（`expression-1.0.0.ts`、`task-1.0.0.ts`、`task-analysis-1.0.0.ts`、`task-revision-1.0.0.ts`），导出含正文与元数据的 `PromptVersion`。App 与提供方通过 `PROMPT_VARIANTS` 读取当前生效版本。
 
 - 两个模式：`expression`（表达优化）改善措辞、术语与结构；`task`（任务优化）补足背景、条件、要求与约束。
-- 任务分析当前使用 `task-analysis@1.1.0` 的冻结文本：`TASK_ANALYZER_SYSTEM_PROMPT`（提示词问题分析助手，只输出 `problems[]` JSON，每项只有 `problem` 与 `suggestion`，模型不返回严重程度与影响）与 `TASK_ANALYZER_IMPORTANT_NOTES`（任务边界、内容隔离、意图保持、动态分析、建议生成、输出要求），不复用优化提示词；`task-analysis@1.0.0` 作为冻结旧版本保留登记。
-- 任务改稿当前使用 `task-revision@1.1.0` 的 `TASK_REVISION_SYSTEM_PROMPT` 与 `TASK_REVISION_IMPORTANT_NOTES`。输入是原稿与用户勾选、编辑后的建议文本列表（不发送 `problem` 描述），只输出修改后的完整提示词；`task-revision@1.0.0` 作为冻结旧版本保留登记。
+- 任务分析当前使用 `task-analysis@1.0.0` 的冻结文本：`TASK_ANALYZER_SYSTEM_PROMPT`（提示词问题分析助手，只输出 `problems[]` JSON，每项只有 `problem` 与 `suggestion`，模型不返回严重程度与影响）与 `TASK_ANALYZER_IMPORTANT_NOTES`（任务边界、内容隔离、意图保持、建议生成、输出要求），不复用优化提示词。
+- 任务改稿当前使用 `task-revision@1.0.0` 的 `TASK_REVISION_SYSTEM_PROMPT` 与 `TASK_REVISION_IMPORTANT_NOTES`。输入是原稿与用户勾选、编辑后的建议文本列表（不发送 `problem` 描述），只输出修改后的完整提示词。
 - `PromptSlot` 包含 `expression`、`task`、`taskAnalysis`、`taskRevision`；四个槽位都登记在 `PROMPT_VERSIONS`，由 `ACTIVE_PROMPT_REFS` 指向，App 与提供方从 `PROMPT_VARIANTS` 读取。任务分析请求本身不写历史；用户点击「应用修改稿」后写入一条成功历史，记录所用改稿提示词的 `promptId: task-revision`、`promptVersion` 与 `fromAnalysis: true`。
 - `PROMPT_VERSIONS` 注册各冻结版本模块导出的条目；`ACTIVE_PROMPT_REFS` 指向当前版本。
 - 升级提示词时新增版本模块与注册条目并切换指针，不修改已发布版本模块的正文与元数据。提示词正文内的“版本”行属于原文，不是应用版本号。
@@ -109,11 +109,11 @@ src/
 
 - 历史记录字段：`id`、`createdAt`、`modelId`、`model?`、`mode?`、`promptId?`、`promptVersion?`、`fromAnalysis?`、`original`、`optimized`、`reasoning?`。
 - 历史只存成功结果；点击历史项可把原稿、结果与思考过程回填到工作区。复制原文不依赖预览渲染。
-- 任务分析、建议编辑、勾选与未应用的模型修改稿只存在 `useTaskAnalysis` 的内存状态里。只有点击「应用修改稿」才把改前原稿（`original`）与模型改稿（`optimized`）写入 IndexedDB 历史，并记录 `mode: task`、`promptId: task-revision`、改稿提示词版本与 `fromAnalysis: true`；未应用草稿和撤销后的草稿都不写历史。应用后修改稿成为新的原稿输入与当前结果，分析会话关闭；原稿编辑、模式切换、优化、再次分析与历史在整个分析流程中始终可用，应用后也不变。Dexie schema 升到 v4，只为历史记录增加 `fromAnalysis` 字段，没有新增表。
+- 任务分析、建议编辑、勾选与未应用的模型修改稿只存在 `useTaskAnalysis` 的内存状态里。只有点击「应用修改稿」才把改前原稿（`original`）与模型改稿（`optimized`）写入 IndexedDB 历史，并记录 `mode: task`、`promptId: task-revision`、改稿提示词版本与 `fromAnalysis: true`；未应用草稿和撤销后的草稿都不写历史。应用后修改稿成为新的原稿输入与当前结果，分析会话关闭；原稿编辑、模式切换、优化、再次分析与历史在整个分析流程中始终可用，应用后也不变。Dexie v4 为历史记录增加 `fromAnalysis` 字段，v5 将原 `task-revision@1.1.0` 的记录统一为 `1.0.0`，均未新增表。
 - 设置使用 key/value 存储：各提供方分别保存 API Key（DeepSeek 使用兼容键 `apiKey`，其他为 `apiKey:openai` / `apiKey:anthropic` / `apiKey:qwen` / `apiKey:kimi`），可配置的模型 ID 存为 `model:openai` 等键，另有 `modelId`、`thinking`、`mode`。
 - API Key 仅在“记住 Key”开启时以明文存入 IndexedDB；关闭后删除该提供方已保存的 Key，不影响其他提供方。UI 明确提示 Key 仅保存在本机且未加密。
 - Dexie schema 只在 `src/db/database.ts` 修改，组件不直接开表；读写经由 `repository.ts`。
-- 当前 schema 为 v4：v2 把旧历史模式迁移为表达优化；v3 从 `mode` 回填 `promptId`，但 `promptVersion` 保持未记录，不猜测历史版本；v4 为旧记录写入 `fromAnalysis`，只有 `promptId` 为 `task-revision` 的记录为 `true`。修改 schema 必须新增版本与 `upgrade`，不修改已发布版本定义。
+- 当前 schema 为 v5：v2 把旧历史模式迁移为表达优化；v3 从 `mode` 回填 `promptId`，但 `promptVersion` 保持未记录，不猜测历史版本；v4 为旧记录写入 `fromAnalysis`，只有 `promptId` 为 `task-revision` 的记录为 `true`；v5 只把 `promptId` 为 `task-revision` 且 `promptVersion` 为 `1.1.0` 的历史记录改记为 `1.0.0`，其余版本号与未记录状态保持不变。修改 schema 必须新增版本与 `upgrade`，不修改已发布版本定义。
 - 主题、设计体系与语言偏好保存在 localStorage（`proof.theme`、`proof.system`、`proof.locale`），首屏内联脚本在绘制前应用。
 - IndexedDB 不可用时页面给出警告并允许本次会话在内存中继续使用，不做持久化承诺。
 

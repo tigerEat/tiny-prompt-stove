@@ -94,6 +94,24 @@ export class AppDatabase extends Dexie {
             entry.fromAnalysis = entry.promptId === 'task-revision';
           }),
       );
+    // The task-revision prompt previously released as 1.1.0 is now 1.0.0.
+    // Renumber only rows that recorded that released version; older or
+    // unversioned rows keep whatever lineage was actually stored.
+    this.version(5)
+      .stores({
+        history: 'id, createdAt',
+        settings: 'key',
+      })
+      .upgrade((tx) =>
+        tx
+          .table<HistoryEntry, string>('history')
+          .toCollection()
+          .modify((entry) => {
+            if (entry.promptId === 'task-revision' && entry.promptVersion === '1.1.0') {
+              entry.promptVersion = '1.0.0';
+            }
+          }),
+      );
   }
 }
 

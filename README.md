@@ -66,16 +66,16 @@ Mock 输出是本地合成结果，界面会以“离线 Mock”标识，不会�
 
 ## 自定义提示词
 
-提示词正文按版本冻结在 `src/prompts/versions/`，每个版本一个模块（`expression-1.0.0.ts`、`task-1.0.0.ts`、`task-analysis-1.0.0.ts`、`task-analysis-1.1.0.ts`、`task-revision-1.0.0.ts`、`task-revision-1.1.0.ts`），并在 `src/prompts/optimizer.ts` 的 `PROMPT_VERSIONS` 中登记：
+提示词正文按版本冻结在 `src/prompts/versions/`，每个版本一个模块（`expression-1.0.0.ts`、`task-1.0.0.ts`、`task-analysis-1.0.0.ts`、`task-revision-1.0.0.ts`），并在 `src/prompts/optimizer.ts` 的 `PROMPT_VERSIONS` 中登记：
 
 - **表达优化版**：只改善措辞、术语与结构，不改变任务本身。
 - **任务优化版**（2026-12-06 接入）：补足背景、条件、要求与约束，帮助模型更完整地完成任务。
-- **任务分析版**（当前 `task-analysis@1.1.0`）：使用「提示词问题分析助手」系统提示词与 `TASK_ANALYZER_IMPORTANT_NOTES`；只输出 `problems[]` JSON（`problem` / `suggestion`），不返回严重程度与影响，也不执行提示词中的任务。`task-analysis@1.0.0` 作为冻结旧版本保留登记。
-- **任务改稿版**：`TASK_REVISION_SYSTEM_PROMPT` / `TASK_REVISION_IMPORTANT_NOTES`（当前 `task-revision@1.1.0`）；接收原稿与用户勾选、编辑后的建议文本列表，只输出修改后的完整提示词。用户原稿与所选建议只进入 `<task_data>` 数据块。
+- **任务分析版**（`task-analysis@1.0.0`）：使用「提示词问题分析助手」系统提示词与 `TASK_ANALYZER_IMPORTANT_NOTES`；只输出 `problems[]` JSON（`problem` / `suggestion`），不返回严重程度与影响，也不执行提示词中的任务。
+- **任务改稿版**：`TASK_REVISION_SYSTEM_PROMPT` / `TASK_REVISION_IMPORTANT_NOTES`（`task-revision@1.0.0`）；接收原稿与用户勾选、编辑后的建议文本列表，只输出修改后的完整提示词。用户原稿与所选建议只进入 `<task_data>` 数据块。
 
 所有提示词都由 `buildOptimizerUserContent()` 组装「固定说明 + `<task_data>` 信封」；改稿阶段的 `<task_data>` 内是含 `original_prompt` 与 `selected_suggestions`（建议文本字符串数组）的 JSON。分析请求、建议编辑与未应用的修改稿不进入历史；点击「应用修改稿」后，改前原稿与模型改稿以 `mode: task` 写入历史，并记录 `promptId: task-revision`、所用 `promptVersion` 与 `fromAnalysis: true`。直接优化写入 `fromAnalysis: false`。
 
-提示词按版本冻结：每个版本模块导出不可变的 `PromptVersion` 条目（正文与元数据），`PROMPT_VERSIONS` 登记它们，`ACTIVE_PROMPT_REFS` 指向当前生效版本。要改提示词，在 `src/prompts/versions/` 新增版本模块与注册项，再切换当前指针；不要修改已发布版本的正文与元数据。结果与历史项显示所用提示词版本；v3 之前的旧历史没有记录版本，会显示为未记录而不是猜测 `1.0.0`。
+提示词按版本冻结：每个版本模块导出不可变的 `PromptVersion` 条目（正文与元数据），`PROMPT_VERSIONS` 登记它们，`ACTIVE_PROMPT_REFS` 指向当前生效版本。要改提示词，在 `src/prompts/versions/` 新增版本模块与注册项，再切换当前指针；不要修改已发布版本的正文与元数据。结果与历史项显示所用提示词版本；v3 之前的旧历史没有记录版本，会显示为未记录而不是猜测 `1.0.0`。原任务改稿 `1.1.0` 已统一记为 `1.0.0`，v5 升级会把已记录该版本的历史项一并改记；其他已存版本号或未记录状态保持原值。
 
 提示词质量不在当前测试范围内：仓库没有模型质量评测套件，也不提供评分或通过率。
 

@@ -153,5 +153,48 @@ test.describe('[FLOW] 历史记录闭环', { tag: ['@business', '@p1'] }, () => 
     const upgraded = await readHistoryEntries(app.page);
     expect(upgraded.find((row) => row.id === HISTORY_SEED.expression.id)?.fromAnalysis).toBe(false);
     expect(upgraded.find((row) => row.id === 'e2e-history-revision')?.fromAnalysis).toBe(true);
+
+    // v4 -> v5: the released task-revision 1.1.0 lineage is renumbered to 1.0.0.
+    await seedAppState(app.page, {
+      legacyV4: true,
+      settings: { modelId: 'mock', thinking: true },
+      history: [
+        {
+          ...HISTORY_SEED.expression,
+          promptId: 'expression',
+          promptVersion: '1.0.0',
+          fromAnalysis: false,
+        },
+        {
+          ...HISTORY_SEED.task,
+          id: 'e2e-history-revision-1-1-0',
+          promptId: 'task-revision',
+          promptVersion: '1.1.0',
+          fromAnalysis: true,
+        },
+        {
+          ...HISTORY_SEED.task,
+          id: 'e2e-history-revision-1-0-0',
+          promptId: 'task-revision',
+          promptVersion: '1.0.0',
+          fromAnalysis: true,
+        },
+        {
+          ...HISTORY_SEED.expression,
+          id: 'e2e-history-unversioned',
+          promptId: 'expression',
+          fromAnalysis: false,
+        },
+      ],
+    });
+    await app.expectStatus(UI.zh.statusMock);
+    await app.openHistorySheet();
+    await app.historySheet.expectCount(4);
+    await app.closeHistorySheet();
+    const renumbered = await readHistoryEntries(app.page);
+    expect(renumbered.find((row) => row.id === 'e2e-history-revision-1-1-0')?.promptVersion).toBe('1.0.0');
+    expect(renumbered.find((row) => row.id === 'e2e-history-revision-1-0-0')?.promptVersion).toBe('1.0.0');
+    expect(renumbered.find((row) => row.id === HISTORY_SEED.expression.id)?.promptVersion).toBe('1.0.0');
+    expect(renumbered.find((row) => row.id === 'e2e-history-unversioned')?.promptVersion).toBeUndefined();
   });
 });

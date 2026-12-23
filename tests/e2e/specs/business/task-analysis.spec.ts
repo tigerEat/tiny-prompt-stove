@@ -103,14 +103,14 @@ test.describe('[ANLS] 任务优化 · 问题分析与选择性改稿', { tag: ['
     expect(analysisCall.stream).toBe(false);
     expect(analysisCall.messages.map((message) => message.role)).toEqual(['system', 'user']);
     expect(analysisCall.messages[0].content).toContain('提示词问题分析助手');
-    expect(analysisCall.messages[0].content).toContain('版本: 1.1.0');
+    expect(analysisCall.messages[0].content).toContain('版本: 1.0.0');
     expect(analysisCall.messages[0].content).toContain('"problem"');
     expect(analysisCall.messages[0].content).toContain('"suggestion"');
     expect(analysisCall.messages[0].content).not.toContain('severity');
     expect(analysisCall.messages[0].content).not.toContain('impact');
     expect(analysisCall.messages[0].content).not.toContain('严重程度');
     expect(analysisCall.messages[1].content).toContain('系统性问题分析');
-    expect(analysisCall.messages[1].content).toContain('动态分析');
+    expect(analysisCall.messages[1].content).toContain('任务边界');
     expect(analysisCall.messages[1].content).toContain('<task_data>');
     expect(analysisCall.messages[1].content).toContain(ORIGINAL);
     expect(analysisCall.messages[1].content).not.toContain(DEEPSEEK.apiKey);
@@ -154,7 +154,7 @@ test.describe('[ANLS] 任务优化 · 问题分析与选择性改稿', { tag: ['
     expect(revisionCall.stream).toBe(false);
     expect(revisionCall.messages[0].content).toContain('提示词修订助手');
     expect(revisionCall.messages[0].content).toContain('理解用户提出的特定改进方向');
-    expect(revisionCall.messages[0].content).toContain('版本: 1.1.0');
+    expect(revisionCall.messages[0].content).toContain('版本: 1.0.0');
     expect(revisionCall.messages[0].content).toContain('每项是一条建议文本');
     expect(revisionCall.messages[0].content).not.toContain('severity');
     expect(revisionCall.messages[0].content).not.toContain('problem');
@@ -221,7 +221,7 @@ test.describe('[ANLS] 任务优化 · 问题分析与选择性改稿', { tag: ['
     await expect(app.historySheet.items.first()).toContainText(ORIGINAL);
     await expect(app.historySheet.analysisBadge()).toBeVisible();
     await expect(app.historySheet.analysisBadge()).toHaveText('分析');
-    await expect(app.historySheet.promptVersion()).toHaveText('v1.1.0');
+    await expect(app.historySheet.promptVersion()).toHaveText('v1.0.0');
     await app.closeHistorySheet();
     const rows = await readHistoryEntries(app.page);
     expect(rows).toHaveLength(1);
@@ -229,7 +229,7 @@ test.describe('[ANLS] 任务优化 · 问题分析与选择性改稿', { tag: ['
       modelId: 'deepseek-flash',
       mode: 'task',
       promptId: 'task-revision',
-      promptVersion: '1.1.0',
+      promptVersion: '1.0.0',
       fromAnalysis: true,
       original: ORIGINAL,
       optimized: REVISED,
@@ -316,7 +316,7 @@ test.describe('[ANLS] 任务优化 · 问题分析与选择性改稿', { tag: ['
     expect(analysisCall.headers['x-api-key']).toBe(ANTHROPIC.apiKey);
     expect(analysisCall.body.stream).toBe(false);
     expect(analysisCall.body.system).toContain('提示词问题分析助手');
-    expect(analysisCall.body.system).toContain('版本: 1.1.0');
+    expect(analysisCall.body.system).toContain('版本: 1.0.0');
     expect(analysisCall.body.system).not.toContain('severity');
     expect(analysisCall.body.system).not.toContain('impact');
     expect(analysisCall.body.messages[0].content).toContain(ORIGINAL);
@@ -478,7 +478,7 @@ test.describe('[ANLS] 任务优化 · 问题分析与选择性改稿', { tag: ['
     expect(rows.find((row) => row.promptId === 'task-revision')).toMatchObject({
       modelId: 'deepseek-flash',
       mode: 'task',
-      promptVersion: '1.1.0',
+      promptVersion: '1.0.0',
       original: ORIGINAL,
       optimized: REVISED,
     });

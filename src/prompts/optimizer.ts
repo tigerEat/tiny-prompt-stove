@@ -23,9 +23,7 @@ import type { PromptMode, PromptSlot, PromptVersion } from "./types";
 import { EXPRESSION_PROMPT_V1_0_0 } from "./versions/expression-1.0.0";
 import { TASK_PROMPT_V1_0_0 } from "./versions/task-1.0.0";
 import { TASK_ANALYSIS_PROMPT_V1_0_0 } from "./versions/task-analysis-1.0.0";
-import { TASK_ANALYSIS_PROMPT_V1_1_0 } from "./versions/task-analysis-1.1.0";
 import { TASK_REVISION_PROMPT_V1_0_0 } from "./versions/task-revision-1.0.0";
-import { TASK_REVISION_PROMPT_V1_1_0 } from "./versions/task-revision-1.1.0";
 
 export type { PromptId, PromptMode, PromptSlot, PromptVersion } from "./types";
 
@@ -34,9 +32,7 @@ export const PROMPT_VERSIONS = {
   "expression@1.0.0": EXPRESSION_PROMPT_V1_0_0,
   "task@1.0.0": TASK_PROMPT_V1_0_0,
   "task-analysis@1.0.0": TASK_ANALYSIS_PROMPT_V1_0_0,
-  "task-analysis@1.1.0": TASK_ANALYSIS_PROMPT_V1_1_0,
   "task-revision@1.0.0": TASK_REVISION_PROMPT_V1_0_0,
-  "task-revision@1.1.0": TASK_REVISION_PROMPT_V1_1_0,
 } satisfies Record<string, PromptVersion>;
 
 export type PromptRef = keyof typeof PROMPT_VERSIONS;
@@ -45,8 +41,8 @@ export type PromptRef = keyof typeof PROMPT_VERSIONS;
 export const ACTIVE_PROMPT_REFS: Record<PromptSlot, PromptRef> = {
   expression: "expression@1.0.0",
   task: "task@1.0.0",
-  taskAnalysis: "task-analysis@1.1.0",
-  taskRevision: "task-revision@1.1.0",
+  taskAnalysis: "task-analysis@1.0.0",
+  taskRevision: "task-revision@1.0.0",
 };
 
 export const PROMPT_VARIANTS: Record<PromptSlot, PromptVersion> = {

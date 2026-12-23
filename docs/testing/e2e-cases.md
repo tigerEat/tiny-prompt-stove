@@ -32,7 +32,7 @@
 | FLOW-04 | P0 | `business/optimize-deepseek.spec.ts` | 任务优化 | 模式按钮状态、结果 chip“任务优化”、Mock 任务输出、历史“任务”标记、刷新后模式保持 |
 | FLOW-05 | P1 | `business/history.spec.ts` | 历史操作 | 2 条排序与计数、点击回填/结果/meta/激活态、单条删除、清空取消、清空确认、空态 |
 | FLOW-06 | P1 | `business/history.spec.ts` | 落库与复制 | IndexedDB 记录字段完整（含 `promptId` / `promptVersion` / `fromAnalysis`）；直接优化的记录不带分析标记；结果与历史显示提示词版本；复制按钮反馈；剪贴板内容与落库结果一致（兼容 CRLF） |
-| FLOW-07 | P1 | `business/history.spec.ts` | 旧版本升级与刷新持久化 | v2 历史经 v4 升级保留、`promptId` 回填、`promptVersion` 保持未记录、`fromAnalysis: false`；v3 历史经 v4 升级时仅 `task-revision` 记录为 `fromAnalysis: true` 并显示“分析”标记；历史条目、Mock 模式、thinking 在刷新后保持 |
+| FLOW-07 | P1 | `business/history.spec.ts` | 旧版本升级与刷新持久化 | v2 历史经 v5 升级保留、`promptId` 回填、`promptVersion` 保持未记录、`fromAnalysis: false`；v3 历史经 v4/v5 升级时仅 `task-revision` 记录为 `fromAnalysis: true` 并显示“分析”标记；v4 历史经 v5 升级时仅 `task-revision@1.1.0` 改记为 `1.0.0`，其他版本号与未记录状态保持；历史条目、Mock 模式、thinking 在刷新后保持 |
 | FLOW-08 | P0 | `business/settings.spec.ts` | Key 生命周期 | DeepSeek 设置显示只读 API 地址、切到 Mock 隐藏地址、DeepSeek 缺 Key 校验、保存/记住/刷新回填、删除已存 Key、状态胶囊变化 |
 | FLOW-09 | P0 | `business/settings.spec.ts` | 思考设置 | Mock 结果展示思考、历史 R、刷新后设置保持 |
 | FLOW-10 | P1 | `business/streaming.spec.ts` | 流式呈现 | 请求未完成即显示“思考过程（实时）”与流式正文；加载文案随思考/生成切换；结束后 live 区消失、思考转折叠、结果落库 1 条 |
@@ -41,7 +41,7 @@
 | FLOW-13 | P1 | `business/providers.spec.ts` | Qwen 配置与契约 | 设置显示只读 API 地址与默认模型并可修改；长地址完整显示；请求 URL 与显示的地址一致；开启深度思考；请求带 Bearer、模型、system / user 消息、`<task_data>` 与 `enable_thinking`；思考流展示并进历史；刷新后 Key / 模型 / 思考保持 |
 | FLOW-14 | P1 | `business/providers.spec.ts` | Kimi 配置与契约 | 设置显示只读 API 地址与默认模型并可修改；请求 URL 与显示的地址一致；开启深度思考；请求带 Bearer、模型、system / user 消息、`<task_data>` 与 `thinking.type`；思考流展示并进历史；刷新后 Key / 模型 / 思考保持 |
 | FLOW-15 | P0 | `business/task-analysis.spec.ts` | 任务分析入口 | 「分析问题」只在任务优化模式出现；空输入、无 Key 或表达模式不可用 |
-| FLOW-16 | P0 | `business/task-analysis.spec.ts` | 分析 → 编辑 → 模型改稿 → 应用修改稿 | 任务分析与改稿请求均带 `stream: false` 并解析非流式 JSON；分析使用 `task-analysis@1.1.0`，提示词只要求 `problem` / `suggestion`，不包含 `severity` / `impact`；响应只有问题与建议两字段即可通过校验，卡片不展示严重程度或影响；建议可编辑与恢复；改稿请求仅包含原稿与勾选、编辑后的建议文本数组，不含 `problem`；模型改稿加载态、diff 高亮、撤销保留选择与编辑；未应用草稿不写历史；应用修改稿后写回原稿、以 `task-revision@1.1.0` 与 `fromAnalysis: true` 落库、历史项显示“分析”标记，可继续编辑、优化与再次分析 |
+| FLOW-16 | P0 | `business/task-analysis.spec.ts` | 分析 → 编辑 → 模型改稿 → 应用修改稿 | 任务分析与改稿请求均带 `stream: false` 并解析非流式 JSON；分析使用 `task-analysis@1.0.0`，提示词只要求 `problem` / `suggestion`，不包含 `severity` / `impact`；响应只有问题与建议两字段即可通过校验，卡片不展示严重程度或影响；建议可编辑与恢复；改稿请求仅包含原稿与勾选、编辑后的建议文本数组，不含 `problem`；模型改稿加载态、diff 高亮、撤销保留选择与编辑；未应用草稿不写历史；应用修改稿后写回原稿、以 `task-revision@1.0.0` 与 `fromAnalysis: true` 落库、历史项显示“分析”标记，可继续编辑、优化与再次分析 |
 | FLOW-17 | P0 | `business/task-analysis.spec.ts` | 非法分析结果重试 | 缺少 `suggestion` 等必需字段时显示格式错误、不渲染卡片；重试成功后显示 4 张卡片；不写历史 |
 | FLOW-18 | P0 | `business/task-analysis.spec.ts` | 取消模型改稿 | 改稿中可停止；回到建议列表并保留编辑；不显示修改稿；不写历史 |
 | FLOW-19 | P0 | `business/task-analysis.spec.ts` | Anthropic 非流式任务分析与改稿 | 设置 Anthropic 后分析与改稿请求带 `stream: false` 且复用同一端点；从非流式 JSON 文本块解析问题卡片与修改稿；改稿请求仅发送建议文本数组；未应用草稿不写历史 |

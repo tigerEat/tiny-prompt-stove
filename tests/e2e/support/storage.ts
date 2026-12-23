@@ -37,11 +37,13 @@ export interface SeedAppStateOptions {
   localStorage?: Record<string, string>;
   /**
    * Seed the pre-v3 database (native version 20), then let the app run the
-   * Dexie upgrades. Ordinary tests seed v4 directly (native version 40).
+   * Dexie upgrades. Ordinary tests seed v5 directly (native version 50).
    */
   legacyV2?: boolean;
   /** Seed the v3 database (native version 30) to exercise the v4 upgrade. */
   legacyV3?: boolean;
+  /** Seed the v4 database (native version 40) to exercise the v5 upgrade. */
+  legacyV4?: boolean;
 }
 
 const LEGACY_SEED_PATH = '/__e2e_seed__';
@@ -49,14 +51,14 @@ const LEGACY_SEED_PATH = '/__e2e_seed__';
 /**
  * Replaces the app's IndexedDB state and reloads the page.
  *
- * Dexie multiplies its declared schema version (4) by 10, so the native
- * IndexedDB version is 40. The native stores mirror `src/db/database.ts`
- * version 4. If the Dexie schema changes, update this helper (and the native
- * version) in the same PR. `legacyV2` and `legacyV3` seed earlier versions so
- * tests can exercise the upgrade path.
+ * Dexie multiplies its declared schema version (5) by 10, so the native
+ * IndexedDB version is 50. The native stores mirror `src/db/database.ts`
+ * version 5. If the Dexie schema changes, update this helper (and the native
+ * version) in the same PR. `legacyV2`, `legacyV3` and `legacyV4` seed earlier
+ * versions so tests can exercise the upgrade path.
  */
 export async function seedAppState(page: Page, options: SeedAppStateOptions): Promise<void> {
-  const legacy = options.legacyV2 || options.legacyV3;
+  const legacy = options.legacyV2 || options.legacyV3 || options.legacyV4;
   if (legacy) {
     // Use a same-origin blank page so the app's Dexie connection cannot block
     // creating the old database schema.
@@ -73,8 +75,8 @@ export async function seedAppState(page: Page, options: SeedAppStateOptions): Pr
   }
 
   await page.evaluate(async (seed) => {
-    const nativeVersion = seed.legacyV2 ? 20 : seed.legacyV3 ? 30 : 40;
-    if (seed.legacyV2 || seed.legacyV3) {
+    const nativeVersion = seed.legacyV2 ? 20 : seed.legacyV3 ? 30 : seed.legacyV4 ? 40 : 50;
+    if (seed.legacyV2 || seed.legacyV3 || seed.legacyV4) {
       // A test can seed several schema generations in one page; drop the newer
       // database first so IndexedDB accepts the older native version.
       await new Promise<void>((resolve, reject) => {
