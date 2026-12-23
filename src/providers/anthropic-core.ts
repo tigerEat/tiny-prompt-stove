@@ -3,7 +3,7 @@ import type { ModelRequest, ProviderResult } from './prompt-request';
 import { readSseData } from './sse';
 import type { StreamDelta } from './types';
 
-const ENDPOINT = 'https://api.anthropic.com/v1/messages';
+export const ENDPOINT = 'https://api.anthropic.com/v1/messages';
 const API_VERSION = '2023-06-01';
 const MAX_TOKENS = 8192;
 const THINKING_BUDGET = 4096;

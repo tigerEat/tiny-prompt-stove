@@ -4,7 +4,7 @@ import {
   type ChatCompletionsResult,
 } from './chat-completions-core';
 
-const ENDPOINT = 'https://api.openai.com/v1/chat/completions';
+export const ENDPOINT = 'https://api.openai.com/v1/chat/completions';
 
 export type OpenAIRequest = Omit<ChatCompletionsRequest, 'endpoint' | 'extraBody'>;
 export type OpenAIResult = ChatCompletionsResult;

@@ -1,6 +1,6 @@
 import { AppError } from '../utils/errors';
 import { PROMPT_VARIANTS, buildOptimizerUserContent } from '../prompts/optimizer';
-import { requestAnthropic } from './anthropic-core';
+import { ENDPOINT as ANTHROPIC_ENDPOINT, requestAnthropic } from './anthropic-core';
 import { resolvePromptSlot } from './prompt-request';
 import type { ModelProvider } from './types';
 
@@ -9,6 +9,7 @@ const DEFAULT_MODEL = 'claude-sonnet-4-5';
 export const anthropicProvider: ModelProvider = {
   id: 'anthropic',
   labelKey: 'models.anthropic',
+  endpoint: ANTHROPIC_ENDPOINT,
   requiresApiKey: true,
   defaultModel: DEFAULT_MODEL,
   supportsThinking: true,

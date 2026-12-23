@@ -47,6 +47,8 @@ export interface OptimizeResult {
 export interface ModelProvider {
   readonly id: ProviderId;
   readonly labelKey: string;
+  /** Request endpoint shown read-only in settings; absent for local providers. */
+  readonly endpoint?: string;
   readonly requiresApiKey: boolean;
   /** Default API model, shown and editable in settings; absent when fixed. */
   readonly defaultModel?: string;

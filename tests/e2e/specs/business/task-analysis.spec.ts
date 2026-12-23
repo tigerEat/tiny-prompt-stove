@@ -122,7 +122,7 @@ test.describe('[ANLS] 任务优化 · 问题分析与选择性改稿', { tag: ['
     await expect(app.inputReset).toBeEnabled();
     await expect(analyze).toBeEnabled();
     await expect(app.optimizeButton).toBeEnabled();
-    await expect(app.historyRailRoot).not.toHaveAttribute('inert');
+    await app.expectHistoryCount(0);
 
     const suggestions = app.analysisSuggestionInput;
     await expect(suggestions).toHaveCount(4);
@@ -185,7 +185,7 @@ test.describe('[ANLS] 任务优化 · 问题分析与选择性改稿', { tag: ['
     await expect(app.analysisCheckbox(2)).not.toBeChecked();
     await expect(suggestions.nth(0)).toHaveValue('补充受众、汇报目的与决策事项。');
     await expect(app.analysisSelectionSummary).toContainText('已选 2 / 4');
-    await app.historyRail.expectCount(0);
+    await app.expectHistoryCount(0);
 
     // Restore the model's original suggestion.
     await cards.nth(0).getByTestId('analysis-restore').click();
@@ -197,7 +197,7 @@ test.describe('[ANLS] 任务优化 · 问题分析与选择性改稿', { tag: ['
     await app.analysisApply.click();
     await expect(app.analysisDraft).toBeVisible();
     await expect(app.analysisAdopt).toBeEnabled();
-    await app.historyRail.expectCount(0);
+    await app.expectHistoryCount(0);
 
     await app.analysisAdopt.click();
     await expect(app.analysisDraft).toHaveCount(0);
@@ -212,15 +212,17 @@ test.describe('[ANLS] 任务优化 · 问题分析与选择性改稿', { tag: ['
     await expect(app.inputReset).toBeEnabled();
     await expect(app.analyzeButton).toBeEnabled();
     await expect(app.optimizeButton).toBeEnabled();
-    await expect(app.historyRailRoot).not.toHaveAttribute('inert');
+    await expect(app.historyToggle).toBeEnabled();
     await expect(app.resultModeChip).toHaveText('任务优化');
 
-    await app.historyRail.expectCount(1);
-    await app.historyRail.expectActive(0);
-    await expect(app.historyRail.items.first()).toContainText(ORIGINAL);
-    await expect(app.historyRail.analysisBadge()).toBeVisible();
-    await expect(app.historyRail.analysisBadge()).toHaveText('分析');
-    await expect(app.historyRail.promptVersion()).toHaveText('v1.1.0');
+    await app.openHistorySheet();
+    await app.historySheet.expectCount(1);
+    await app.historySheet.expectActive(0);
+    await expect(app.historySheet.items.first()).toContainText(ORIGINAL);
+    await expect(app.historySheet.analysisBadge()).toBeVisible();
+    await expect(app.historySheet.analysisBadge()).toHaveText('分析');
+    await expect(app.historySheet.promptVersion()).toHaveText('v1.1.0');
+    await app.closeHistorySheet();
     const rows = await readHistoryEntries(app.page);
     expect(rows).toHaveLength(1);
     expect(rows[0]).toMatchObject({
@@ -244,13 +246,13 @@ test.describe('[ANLS] 任务优化 · 问题分析与选择性改稿', { tag: ['
     };
     expect(followupCall.stream).toBe(false);
     expect(followupCall.messages[1].content).toContain(REVISED);
-    await app.historyRail.expectCount(1);
+    await app.expectHistoryCount(1);
 
     await app.analysisClose.click();
     await expect(app.resultPane).toBeVisible();
     await expect(app.promptInput).toHaveValue(REVISED);
     await expect(app.promptInput).not.toHaveAttribute('readonly');
-    await app.historyRail.expectCount(1);
+    await app.expectHistoryCount(1);
   });
 
   test('[FLOW-17] 非法分析 JSON 显示错误，重试成功后渲染卡片', async ({ app, api }) => {
@@ -262,7 +264,7 @@ test.describe('[ANLS] 任务优化 · 问题分析与选择性改稿', { tag: ['
     await expect(app.analysisError).toBeVisible();
     await expect(app.analysisErrorMessage).toHaveText(UI.zh.errorInvalid);
     await expect(app.analysisProblem).toHaveCount(0);
-    await app.historyRail.expectCount(0);
+    await app.expectHistoryCount(0);
 
     await api.success({ text: JSON.stringify(ANALYSIS) });
     await app.analysisRetry.click();
@@ -287,7 +289,7 @@ test.describe('[ANLS] 任务优化 · 问题分析与选择性改稿', { tag: ['
     await expect(app.analysisReview).toBeVisible();
     await expect(app.analysisSuggestionInput.nth(1)).toHaveValue('调整后的建议');
     await expect(app.analysisDraft).toHaveCount(0);
-    await app.historyRail.expectCount(0);
+    await app.expectHistoryCount(0);
   });
 
   test('[FLOW-19] Anthropic 任务分析与改稿使用非流式 JSON 响应', async ({ app, page }) => {
@@ -342,7 +344,7 @@ test.describe('[ANLS] 任务优化 · 问题分析与选择性改稿', { tag: ['
     expect(revisionUser).not.toContain('severity');
     expect(revisionUser).not.toContain('"problem"');
     expect(revisionUser).not.toContain('"impact"');
-    await app.historyRail.expectCount(0);
+    await app.expectHistoryCount(0);
   });
 
   test('[FLOW-20] 分析、改稿与待确认修改稿期间历史和其他操作始终可用', async ({ app, api }) => {
@@ -367,11 +369,11 @@ test.describe('[ANLS] 任务优化 · 问题分析与选择性改稿', { tag: ['
       ],
     });
     await app.expectStatus(UI.zh.statusReady);
-    await app.historyRail.expectCount(1);
+    await app.expectHistoryCount(1);
 
     await api.sequence([
-      { text: JSON.stringify(ANALYSIS), delayMs: 1200 },
-      { text: REVISED, delayMs: 1000 },
+      { text: JSON.stringify(ANALYSIS), delayMs: 3000 },
+      { text: REVISED, delayMs: 2000 },
       { text: OPTIMIZED_DURING_DRAFT },
     ]);
     await app.setPrompt(ORIGINAL);
@@ -386,18 +388,22 @@ test.describe('[ANLS] 任务优化 · 问题分析与选择性改稿', { tag: ['
     await expect(app.modeTask).toBeEnabled();
     await expect(app.inputReset).toBeEnabled();
     await expect(app.optimizeButton).toBeEnabled();
-    await expect(app.historyRailRoot).not.toHaveAttribute('inert');
+    await expect(app.historyToggle).toBeEnabled();
 
     await app.setPrompt('E2E：分析进行中手动编辑的原稿。');
     await expect(app.promptInput).toHaveValue('E2E：分析进行中手动编辑的原稿。');
 
     // Opening a history entry shows its result immediately; the analysis keeps
     // running in the background and stays available from the other tab.
-    await app.historyRail.openEntry(0);
+    await app.openHistorySheet();
+    await app.historySheet.openEntry(0);
+    await expect(app.historyDialogRoot).toBeHidden();
     await expect(app.resultSuccess).toBeVisible();
     await expect(app.resultText).toHaveText(HISTORY_OLD_RESULT);
     await expect(app.promptInput).toHaveValue(HISTORY_OLD);
-    await app.historyRail.expectActive(0);
+    await app.openHistorySheet();
+    await app.historySheet.expectActive(0);
+    await app.closeHistorySheet();
     await expect(app.showAnalysisView).toContainText('分析中');
 
     await api.waitForCalls(1);
@@ -419,7 +425,9 @@ test.describe('[ANLS] 任务优化 · 问题分析与选择性改稿', { tag: ['
     // the background and is still pending when the user returns to it.
     await app.analysisApply.click();
     await expect(app.analysisRevisionLoading).toBeVisible();
-    await app.historyRail.openEntry(0);
+    await app.openHistorySheet();
+    await app.historySheet.openEntry(0);
+    await expect(app.historyDialogRoot).toBeHidden();
     await expect(app.resultText).toHaveText(HISTORY_OLD_RESULT);
     await expect(app.showAnalysisView).toContainText('改稿中');
     await api.waitForCalls(2);
@@ -441,12 +449,12 @@ test.describe('[ANLS] 任务优化 · 问题分析与选择性改稿', { tag: ['
     await expect(app.resultText).toHaveText(OPTIMIZED_DURING_DRAFT);
     await api.waitForCalls(3);
     await expect(app.saveStatus).toHaveAttribute('data-status', 'saved');
-    await app.historyRail.expectCount(2);
+    await app.expectHistoryCount(2);
 
     await app.showAnalysisView.click();
     await expect(app.analysisDraft).toBeVisible();
     await expect(app.analysisDraftText).toContainText(REVISED);
-    await expect(app.historyRailRoot).not.toHaveAttribute('inert');
+    await expect(app.historyToggle).toBeEnabled();
 
     // Applying the draft still writes the revision record and keeps the
     // workspace available afterwards.
@@ -462,7 +470,8 @@ test.describe('[ANLS] 任务优化 · 问题分析与选择性改稿', { tag: ['
     await expect(app.modeTask).toBeEnabled();
     await expect(app.optimizeButton).toBeEnabled();
     await expect(app.analyzeButton).toBeEnabled();
-    await app.historyRail.expectCount(3);
+    await app.openHistorySheet();
+    await app.historySheet.expectCount(3);
 
     const rows = await readHistoryEntries(app.page);
     expect(rows).toHaveLength(3);
@@ -479,7 +488,7 @@ test.describe('[ANLS] 任务优化 · 问题分析与选择性改稿', { tag: ['
     });
 
     // History replay works after applying as well.
-    await app.historyRail.itemByText(HISTORY_OLD).getByTestId('history-item-open').click();
+    await app.historySheet.itemByText(HISTORY_OLD).getByTestId('history-item-open').click();
     await expect(app.resultText).toHaveText(HISTORY_OLD_RESULT);
     await expect(app.promptInput).toHaveValue(HISTORY_OLD);
   });

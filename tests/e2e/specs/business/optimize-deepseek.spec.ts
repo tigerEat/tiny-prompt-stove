@@ -52,8 +52,11 @@ test.describe('[FLOW] 关键业务流程', { tag: ['@business', '@p0'] }, () => 
     await expect(app.reasoningText).toHaveText(DEEPSEEK.reasoning);
 
     await expect(app.saveStatus).toHaveAttribute('data-status', 'saved');
-    await app.historyRail.expectCount(1);
-    await expect(app.historyRail.items.first()).toContainText('思考');
+    await expect(app.historyToggleCount).toHaveText('1');
+    await app.openHistorySheet();
+    await app.historySheet.expectCount(1);
+    await expect(app.historySheet.items.first()).toContainText('思考');
+    await app.closeHistorySheet();
   });
 
   test('[FLOW-02] 请求失败不写历史，重试成功后写入', async ({ app, api }) => {
@@ -71,13 +74,13 @@ test.describe('[FLOW] 关键业务流程', { tag: ['@business', '@p0'] }, () => 
     await expect(app.errorDetailsText).toContainText('HTTP 500');
     await expect(app.errorDetailsText).toContainText(DEEPSEEK.errorMessage);
     await expect(app.retryButton).toBeEnabled();
-    await app.historyRail.expectCount(0);
+    await app.expectHistoryCount(0);
 
     await app.retryButton.click();
     await app.expectSuccess();
     await expect(app.resultText).toHaveText(DEEPSEEK.retryText);
     await expect(app.saveStatus).toHaveAttribute('data-status', 'saved');
-    await app.historyRail.expectCount(1);
+    await app.expectHistoryCount(1);
     await api.waitForCalls(2);
   });
 
@@ -90,18 +93,18 @@ test.describe('[FLOW] 关键业务流程', { tag: ['@business', '@p0'] }, () => 
     await app.cancelButton.click();
     await app.expectResultEmpty();
     await expect(app.resultMeta).toHaveText('尚未优化');
-    await app.historyRail.expectCount(0);
+    await app.expectHistoryCount(0);
 
     await app.optimize();
     await app.expectSuccess();
-    await app.historyRail.expectCount(1);
+    await app.expectHistoryCount(1);
 
     await app.optimizeButton.click();
     await expect(app.resultLoading).toBeVisible();
     await app.cancelButton.click();
     await expect(app.resultSuccess).toBeVisible();
     await expect(app.resultText).toContainText(PROMPTS.expression);
-    await app.historyRail.expectCount(1);
+    await app.expectHistoryCount(1);
   });
 
   test('[FLOW-04] 任务优化模式影响结果、历史标注并持久化', async ({ app, page }) => {
@@ -115,12 +118,14 @@ test.describe('[FLOW] 关键业务流程', { tag: ['@business', '@p0'] }, () => 
     await app.expectSuccess();
     await expect(app.resultModeChip).toHaveText('任务优化');
     await expect(app.resultText).toContainText('专业的内容顾问');
-    await expect(app.historyRail.promptVersion()).toHaveText('v1.0.0');
-    await expect(app.historyRail.items.first()).toContainText('任务');
+    await app.openHistorySheet();
+    await expect(app.historySheet.promptVersion()).toHaveText('v1.0.0');
+    await expect(app.historySheet.items.first()).toContainText('任务');
+    await app.closeHistorySheet();
 
     await page.reload();
     await app.expectStatus(UI.zh.statusMock);
     await expect(app.modeTask).toHaveAttribute('aria-pressed', 'true');
-    await app.historyRail.expectCount(1);
+    await app.expectHistoryCount(1);
   });
 });

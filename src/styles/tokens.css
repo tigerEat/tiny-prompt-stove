@@ -216,7 +216,6 @@
   --folk-paper-line: rgb(185 164 124 / 0.16);
   --folk-paper-keyline: rgb(185 164 124 / 0.045);
   --folk-ink-veil: rgb(11 9 8 / 0.18);
-  --folk-rail-veil: rgb(11 9 8 / 0.16);
   --folk-bar-veil: rgb(11 9 8 / 0.24);
   --folk-topbar-veil-a: rgb(8 6 5 / 0.18);
   --folk-topbar-veil-b: rgb(8 6 5 / 0.46);
@@ -259,7 +258,6 @@
   --atmos-keyline: var(--folk-paper-keyline);
   --atmos-tint: var(--folk-paper-wash);
   --atmos-veil: var(--folk-ink-veil);
-  --atmos-rail-veil: var(--folk-rail-veil);
   --atmos-bar-veil: var(--folk-bar-veil);
   --atmos-topbar-veil-a: var(--folk-topbar-veil-a);
   --atmos-topbar-veil-b: var(--folk-topbar-veil-b);
@@ -432,7 +430,6 @@
   --layout-head-h-mobile: 48px;
   --layout-pane-pad: 24px;
   --layout-pane-pad-mobile: 16px;
-  --layout-rail-w: clamp(292px, 21.5vw, 332px);
 
   --font-heading:
     "Source Han Serif SC", "Noto Serif CJK SC", "Songti SC", "STSong", "SimSun",
@@ -592,7 +589,6 @@
   --folk-paper-line: rgb(74 55 38 / 0.2);
   --folk-paper-keyline: rgb(74 55 38 / 0.08);
   --folk-ink-veil: rgb(74 55 38 / 0.035);
-  --folk-rail-veil: rgb(74 55 38 / 0.025);
   --folk-bar-veil: rgb(74 55 38 / 0.04);
   --folk-topbar-veil-a: rgb(37 27 19 / 0.08);
   --folk-topbar-veil-b: rgb(37 27 19 / 0.22);
@@ -885,7 +881,6 @@
   --atmos-keyline: rgb(164 185 138 / 0.05);
   --atmos-tint: rgb(137 151 138 / 0.03);
   --atmos-veil: rgb(7 10 9 / 0.2);
-  --atmos-rail-veil: rgb(7 10 9 / 0.16);
   --atmos-bar-veil: rgb(7 10 9 / 0.3);
   --atmos-topbar-veil-a: rgb(5 8 7 / 0.1);
   --atmos-topbar-veil-b: rgb(5 8 7 / 0.42);
@@ -1160,7 +1155,6 @@
   --atmos-keyline: rgb(14 18 17 / 0.06);
   --atmos-tint: rgb(79 100 64 / 0.03);
   --atmos-veil: rgb(14 18 17 / 0.035);
-  --atmos-rail-veil: rgb(14 18 17 / 0.025);
   --atmos-bar-veil: rgb(79 100 64 / 0.05);
   --atmos-topbar-veil-a: rgb(14 18 17 / 0.05);
   --atmos-topbar-veil-b: rgb(14 18 17 / 0.16);

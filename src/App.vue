@@ -416,7 +416,11 @@ async function adoptAnalysisDraft(): Promise<void> {
 <template>
   <div class="app-shell" data-testid="app-shell">
     <div class="atmos-overlay" aria-hidden="true"></div>
-    <AppHeader @open-settings="openSettings" @open-history="openHistory" />
+    <AppHeader
+      :history-count="entries.length"
+      @open-settings="openSettings"
+      @open-history="openHistory"
+    />
 
     <p v-if="storageWarning" class="storage-banner" role="status" data-testid="storage-banner">
       {{ t('storage.warning') }}
@@ -532,21 +536,6 @@ async function adoptAnalysisDraft(): Promise<void> {
           </div>
         </div>
       </div>
-
-      <aside
-        class="history-rail"
-        :aria-label="t('history.title')"
-        data-testid="history-rail"
-      >
-        <HistoryPanel
-          :entries="entries"
-          :active-id="activeHistoryId"
-          variant="rail"
-          @select="loadFromHistory"
-          @delete="deleteEntry"
-          @clear="requestClearHistory"
-        />
-      </aside>
     </main>
 
     <div class="mobile-actionbar" data-testid="mobile-actionbar">
@@ -756,7 +745,7 @@ async function adoptAnalysisDraft(): Promise<void> {
 .workspace {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--layout-rail-w);
+  grid-template-columns: minmax(0, 1fr);
   flex: 1;
   min-height: 0;
   background-color: var(--surface);
@@ -782,15 +771,13 @@ async function adoptAnalysisDraft(): Promise<void> {
   min-height: 0;
 }
 
-.result-region,
-.history-rail {
+.result-region {
   border-left: 1px solid var(--border-hairline);
 }
 
 /* UNCANNY: each pane divider is echoed one pixel inside the seam, so the
    grid never quite closes. Purely decorative, never on the content layer. */
-[data-system='uncanny'] .result-region,
-[data-system='uncanny'] .history-rail {
+[data-system='uncanny'] .result-region {
   box-shadow: inset 1px 0 0 var(--sig-rule);
 }
 
@@ -884,12 +871,6 @@ async function adoptAnalysisDraft(): Promise<void> {
   user-select: none !important;
 }
 
-.history-rail {
-  min-height: 0;
-  overflow: hidden;
-  background: var(--atmos-rail-veil);
-}
-
 .storage-banner {
   padding: 7px 24px;
   border-top: 1px solid var(--border-hairline);
@@ -954,16 +935,6 @@ async function adoptAnalysisDraft(): Promise<void> {
   }
 }
 
-@media (max-width: 1279px) {
-  .workspace {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .history-rail {
-    display: none;
-  }
-}
-
 @media (max-width: 767px) {
   .app-shell {
     height: auto;
@@ -999,10 +970,6 @@ async function adoptAnalysisDraft(): Promise<void> {
   }
 
   .pane-resizer {
-    display: none;
-  }
-
-  .history-rail {
     display: none;
   }
 

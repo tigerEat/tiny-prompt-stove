@@ -1,6 +1,6 @@
 import { AppError } from '../utils/errors';
 import { PROMPT_VARIANTS, buildOptimizerUserContent } from '../prompts/optimizer';
-import { requestQwen } from './qwen-core';
+import { ENDPOINT as QWEN_ENDPOINT, requestQwen } from './qwen-core';
 import { resolvePromptSlot } from './prompt-request';
 import type { ModelProvider } from './types';
 
@@ -9,6 +9,7 @@ const DEFAULT_MODEL = 'qwen-plus';
 export const qwenProvider: ModelProvider = {
   id: 'qwen',
   labelKey: 'models.qwen',
+  endpoint: QWEN_ENDPOINT,
   requiresApiKey: true,
   defaultModel: DEFAULT_MODEL,
   supportsThinking: true,

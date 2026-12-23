@@ -24,6 +24,7 @@ export const PROMPTS = {
 export const DEEPSEEK = {
   apiKey: 'sk-e2e-fixed-test-key',
   model: 'deepseek-flash',
+  endpoint: 'https://api.deepseek.com/chat/completions',
   resultText: '请检查这段代码是否存在问题，如有问题请告知。',
   retryText: '请查看这段代码是否存在问题，如有问题请反馈。',
   reasoning: 'E2E synthetic reasoning: preserve intent, scope, and action strength.',
@@ -35,6 +36,7 @@ export const OPENAI = {
   apiKey: 'sk-e2e-openai-fixed-test-key',
   defaultModel: 'gpt-5-mini',
   model: 'gpt-e2e',
+  endpoint: 'https://api.openai.com/v1/chat/completions',
   resultText: 'E2E：OpenAI 优化结果，保留原有约束。',
 } as const;
 
@@ -42,6 +44,7 @@ export const ANTHROPIC = {
   apiKey: 'sk-ant-e2e-fixed-test-key',
   defaultModel: 'claude-sonnet-4-5',
   model: 'claude-e2e',
+  endpoint: 'https://api.anthropic.com/v1/messages',
   resultText: 'E2E：Anthropic 优化结果，保留原有约束。',
   reasoning: 'E2E synthetic reasoning: keep intent and constraints.',
 } as const;
@@ -50,6 +53,7 @@ export const QWEN = {
   apiKey: 'sk-e2e-qwen-fixed-test-key',
   defaultModel: 'qwen-plus',
   model: 'qwen-e2e',
+  endpoint: 'https://cn-beijing.maas.qianwenaiapi.com/compatible-mode/v1/chat/completions',
   resultText: 'E2E：Qwen 优化结果，保留原有约束。',
   reasoning: 'E2E synthetic reasoning: keep intent and constraints.',
 } as const;
@@ -58,6 +62,7 @@ export const KIMI = {
   apiKey: 'sk-e2e-kimi-fixed-test-key',
   defaultModel: 'kimi-k2.6',
   model: 'kimi-e2e',
+  endpoint: 'https://api.moonshot.cn/v1/chat/completions',
   resultText: 'E2E：Kimi 优化结果，保留原有约束。',
   reasoning: 'E2E synthetic reasoning: keep intent and constraints.',
 } as const;

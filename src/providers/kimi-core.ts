@@ -4,7 +4,7 @@ import {
 } from './chat-completions-core';
 import type { ModelRequest } from './prompt-request';
 
-const ENDPOINT = 'https://api.moonshot.cn/v1/chat/completions';
+export const ENDPOINT = 'https://api.moonshot.cn/v1/chat/completions';
 
 export type KimiRequest = ModelRequest;
 

@@ -3,41 +3,61 @@ import { HISTORY_SEED, PROMPTS, UI } from '../../data/test-data';
 import { readHistoryEntries, seedAppState } from '../../support/storage';
 
 test.describe('[FLOW] 历史记录闭环', { tag: ['@business', '@p1'] }, () => {
-  test('[FLOW-05] 历史回放、单条删除与清空确认', async ({ app }) => {
+  test('[FLOW-05] 历史抽屉回放、单条删除与清空确认', async ({ app, page }) => {
     await seedAppState(app.page, {
       history: [HISTORY_SEED.expression, HISTORY_SEED.task],
     });
 
-    await app.historyRail.expectCount(2);
-    await expect(app.historyRail.count).toHaveText('2 条');
-    await expect(app.historyRail.items.first()).toContainText(PROMPTS.historyOriginal);
-    await expect(app.historyRail.items.nth(1)).toContainText(PROMPTS.task);
+    await expect(app.historyToggle).toBeVisible();
+    await expect(app.historyToggleCount).toHaveText('2');
+    await app.openHistorySheet();
+    await app.historySheet.expectCount(2);
+    await expect(app.historySheet.count).toHaveText('2 条');
+    await expect(app.historySheet.items.first()).toContainText(PROMPTS.historyOriginal);
+    await expect(app.historySheet.items.nth(1)).toContainText(PROMPTS.task);
 
-    await app.historyRail.openEntry(0);
+    // Esc closes the drawer without touching the workspace.
+    await page.keyboard.press('Escape');
+    await expect(app.historyDialogRoot).toBeHidden();
+    await app.openHistorySheet();
+
+    await app.historySheet.openEntry(0);
+    await expect(app.historyDialogRoot).toBeHidden();
     await expect(app.promptInput).toHaveValue(PROMPTS.historyOriginal);
     await expect(app.resultText).toHaveText(PROMPTS.historyOptimized);
     await expect(app.resultMeta).toContainText(UI.zh.fromHistory);
     await expect(app.resultMeta).toContainText(UI.zh.promptVersionUnknown);
     await expect(app.resultModeChip).toHaveText('表达优化');
-    await app.historyRail.expectActive(0);
 
-    await app.historyRail.openEntry(1);
+    // Reopening the drawer marks the record currently shown in the workspace.
+    await app.openHistorySheet();
+    await app.historySheet.expectActive(0);
+    await app.historySheet.openEntry(1);
+    await expect(app.historyDialogRoot).toBeHidden();
     await expect(app.resultModeChip).toHaveText('任务优化');
     await expect(app.reasoning).toBeVisible();
 
-    await app.historyRail.deleteEntry(1);
-    await app.historyRail.expectCount(1);
-    await expect(app.historyRail.items.first()).not.toContainText(PROMPTS.task);
+    await app.openHistorySheet();
+    await app.historySheet.deleteEntry(1);
+    await app.historySheet.expectCount(1);
+    await expect(app.historySheet.items.first()).not.toContainText(PROMPTS.task);
+    await expect(app.historyToggleCount).toHaveText('1');
 
-    await app.historyRail.clearAll();
+    await app.historySheet.clearAll();
+    await expect(app.historyDialogRoot).toBeHidden();
     await expect(app.confirmDialog).toBeVisible();
     await expect(app.confirmDialog.getByTestId('confirm-title')).toHaveText(UI.zh.clearConfirmTitle);
     await app.cancelConfirm();
-    await app.historyRail.expectCount(1);
 
-    await app.historyRail.clearAll();
+    await app.openHistorySheet();
+    await app.historySheet.expectCount(1);
+    await app.historySheet.clearAll();
     await app.acceptConfirm();
-    await app.historyRail.expectEmpty();
+    await expect(app.historyToggleCount).toHaveCount(0);
+
+    await app.openHistorySheet();
+    await app.historySheet.expectEmpty();
+    await app.closeHistorySheet();
   });
 
   test('[FLOW-06] 成功结果落库字段完整，复制拿到校样原文', async ({ app, page }) => {
@@ -48,8 +68,10 @@ test.describe('[FLOW] 历史记录闭环', { tag: ['@business', '@p1'] }, () => 
     await app.expectSuccess();
     await expect(app.saveStatus).toHaveAttribute('data-status', 'saved');
     await expect(app.resultMeta).toContainText(UI.zh.promptVersion);
-    await expect(app.historyRail.promptVersion()).toHaveText('v1.0.0');
-    await expect(app.historyRail.analysisBadge()).toHaveCount(0);
+    await app.openHistorySheet();
+    await expect(app.historySheet.promptVersion()).toHaveText('v1.0.0');
+    await expect(app.historySheet.analysisBadge()).toHaveCount(0);
+    await app.closeHistorySheet();
 
     const rows = await readHistoryEntries(page);
     expect(rows).toHaveLength(1);
@@ -79,8 +101,10 @@ test.describe('[FLOW] 历史记录闭环', { tag: ['@business', '@p1'] }, () => 
       history: [HISTORY_SEED.expression],
     });
     await app.expectStatus(UI.zh.statusMock);
-    await app.historyRail.expectCount(1);
-    await expect(app.historyRail.promptVersion()).toHaveText('v?');
+    await app.openHistorySheet();
+    await app.historySheet.expectCount(1);
+    await expect(app.historySheet.promptVersion()).toHaveText('v?');
+    await app.closeHistorySheet();
 
     const migrated = await readHistoryEntries(page);
     expect(migrated).toHaveLength(1);
@@ -96,8 +120,11 @@ test.describe('[FLOW] 历史记录闭环', { tag: ['@business', '@p1'] }, () => 
 
     await page.reload();
     await app.expectStatus(UI.zh.statusMock);
-    await app.historyRail.expectCount(1);
-    await expect(app.historyRail.items.first()).toContainText(PROMPTS.historyOriginal);
+    await expect(app.historyToggleCount).toHaveText('1');
+    await app.openHistorySheet();
+    await app.historySheet.expectCount(1);
+    await expect(app.historySheet.items.first()).toContainText(PROMPTS.historyOriginal);
+    await app.closeHistorySheet();
 
     const settings = await app.openSettings();
     await expect(settings.root.getByTestId('settings-thinking')).toBeChecked();
@@ -118,9 +145,11 @@ test.describe('[FLOW] 历史记录闭环', { tag: ['@business', '@p1'] }, () => 
       ],
     });
     await app.expectStatus(UI.zh.statusMock);
-    await app.historyRail.expectCount(2);
-    await expect(app.historyRail.analysisBadge(0)).toHaveCount(0);
-    await expect(app.historyRail.analysisBadge(1)).toHaveText('分析');
+    await app.openHistorySheet();
+    await app.historySheet.expectCount(2);
+    await expect(app.historySheet.analysisBadge(0)).toHaveCount(0);
+    await expect(app.historySheet.analysisBadge(1)).toHaveText('分析');
+    await app.closeHistorySheet();
     const upgraded = await readHistoryEntries(app.page);
     expect(upgraded.find((row) => row.id === HISTORY_SEED.expression.id)?.fromAnalysis).toBe(false);
     expect(upgraded.find((row) => row.id === 'e2e-history-revision')?.fromAnalysis).toBe(true);

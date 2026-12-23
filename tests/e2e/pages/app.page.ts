@@ -16,6 +16,7 @@ export class AppPage {
 
   readonly statusPill: Locator;
   readonly historyToggle: Locator;
+  readonly historyToggleCount: Locator;
   readonly themeToggle: Locator;
   readonly systemToggle: Locator;
   readonly localeToggle: Locator;
@@ -115,7 +116,6 @@ export class AppPage {
   readonly showAnalysisView: Locator;
   readonly analysisBaseChanged: Locator;
 
-  readonly historyRailRoot: Locator;
   readonly historyDialogRoot: Locator;
   readonly mobileActionbar: Locator;
   readonly mobileOptimize: Locator;
@@ -133,6 +133,7 @@ export class AppPage {
 
     this.statusPill = page.getByTestId('status-pill');
     this.historyToggle = page.getByTestId('history-toggle');
+    this.historyToggleCount = page.getByTestId('history-toggle-count');
     this.themeToggle = page.getByTestId('theme-toggle');
     this.systemToggle = page.getByTestId('system-toggle');
     this.localeToggle = page.getByTestId('locale-toggle');
@@ -232,7 +233,6 @@ export class AppPage {
     this.showAnalysisView = page.getByTestId('show-analysis-view');
     this.analysisBaseChanged = page.getByTestId('analysis-base-changed');
 
-    this.historyRailRoot = page.getByTestId('history-rail');
     this.historyDialogRoot = page.getByTestId('history-dialog');
     this.mobileActionbar = page.getByTestId('mobile-actionbar');
     this.mobileOptimize = page.getByTestId('mobile-optimize');
@@ -240,10 +240,6 @@ export class AppPage {
     this.confirmDialog = page.getByTestId('confirm-dialog');
     this.confirmAccept = page.getByTestId('confirm-accept');
     this.confirmCancel = page.getByTestId('confirm-cancel');
-  }
-
-  get historyRail(): HistoryPanel {
-    return new HistoryPanel(this.historyRailRoot);
   }
 
   get historySheet(): HistoryPanel {
@@ -273,6 +269,13 @@ export class AppPage {
     await expect(this.historyDialogRoot).toBeHidden();
   }
 
+  /** Opens the drawer, verifies how many records it lists, then closes it. */
+  async expectHistoryCount(count: number): Promise<void> {
+    await this.openHistorySheet();
+    await this.historySheet.expectCount(count);
+    await this.closeHistorySheet();
+  }
+
   async setPrompt(value: string): Promise<void> {
     await this.promptInput.fill(value);
   }
@@ -284,12 +287,6 @@ export class AppPage {
     ]);
     if (!promptBox || !resultBox) throw new Error('Pane geometry is unavailable');
     return { prompt: promptBox.width, result: resultBox.width };
-  }
-
-  async historyRailWidth(): Promise<number> {
-    const box = await this.historyRailRoot.boundingBox();
-    if (!box) throw new Error('History rail geometry is unavailable');
-    return box.width;
   }
 
   async dragPaneResizer(deltaX: number): Promise<void> {

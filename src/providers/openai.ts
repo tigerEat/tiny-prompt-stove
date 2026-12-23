@@ -1,6 +1,6 @@
 import { AppError } from '../utils/errors';
 import { PROMPT_VARIANTS, buildOptimizerUserContent } from '../prompts/optimizer';
-import { requestOpenAI } from './openai-core';
+import { ENDPOINT as OPENAI_ENDPOINT, requestOpenAI } from './openai-core';
 import { resolvePromptSlot } from './prompt-request';
 import type { ModelProvider } from './types';
 
@@ -9,6 +9,7 @@ const DEFAULT_MODEL = 'gpt-5-mini';
 export const openaiProvider: ModelProvider = {
   id: 'openai',
   labelKey: 'models.openai',
+  endpoint: OPENAI_ENDPOINT,
   requiresApiKey: true,
   defaultModel: DEFAULT_MODEL,
   // Chat Completions does not stream a reasoning trace, so the toggle stays disabled.

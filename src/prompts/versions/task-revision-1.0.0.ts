@@ -8,7 +8,7 @@ import type { PromptVersion } from "../types";
 export const TASK_REVISION_SYSTEM_PROMPT = String.raw`# 角色
 提示词修订助手
 
-## 基本属性
+# 基本属性
 - 语言: 中文
 - 版本: 1.0.0
 

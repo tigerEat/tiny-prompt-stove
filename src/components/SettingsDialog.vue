@@ -160,6 +160,11 @@ function chooseLocale(next: Locale): void {
           <p v-if="draft.modelId === 'mock'" class="note">{{ t('settings.mockNote') }}</p>
         </section>
 
+        <section v-if="selectedProvider.endpoint" class="setting">
+          <span class="setting-label">{{ t('settings.apiEndpoint') }}</span>
+          <code class="endpoint-field" data-testid="settings-api-endpoint">{{ selectedProvider.endpoint }}</code>
+        </section>
+
         <section v-if="selectedProvider.defaultModel" class="setting">
           <label class="setting-label" for="api-model">{{ t('settings.apiModel') }}</label>
           <input
@@ -521,6 +526,19 @@ function chooseLocale(next: Locale): void {
 
 .model-select {
   cursor: pointer;
+}
+
+.endpoint-field {
+  display: block;
+  padding: 9px 11px;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-xs);
+  background: var(--surface-inset);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
 }
 
 .text-field:hover {

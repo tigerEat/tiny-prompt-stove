@@ -10,10 +10,10 @@ const props = withDefaults(
   defineProps<{
     entries: HistoryEntry[];
     activeId: string | null;
-    variant?: 'rail' | 'sheet';
+    variant?: 'sheet';
     dismissible?: boolean;
   }>(),
-  { variant: 'rail', dismissible: false },
+  { variant: 'sheet', dismissible: false },
 );
 
 defineEmits<{

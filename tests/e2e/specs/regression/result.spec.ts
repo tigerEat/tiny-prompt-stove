@@ -26,8 +26,10 @@ test.describe('[REG] 结果区状态', { tag: ['@regression', '@p2'] }, () => {
     await app.optimize(PROMPTS.expression);
     await app.expectSuccess();
     await expect(app.reasoning).toHaveCount(0);
-    await expect(app.historyRail.items.first()).not.toContainText('思考');
     await expect(app.saveStatus).toHaveAttribute('data-status', 'saved');
+    await app.openHistorySheet();
+    await expect(app.historySheet.items.first()).not.toContainText('思考');
+    await app.closeHistorySheet();
   });
 
   test('[REG-12] 结果可在 Markdown 预览与原始文本间切换', async ({ app, api }) => {

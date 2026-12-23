@@ -1,6 +1,6 @@
 import { AppError } from '../utils/errors';
 import { PROMPT_VARIANTS, buildOptimizerUserContent } from '../prompts/optimizer';
-import { requestKimi } from './kimi-core';
+import { ENDPOINT as KIMI_ENDPOINT, requestKimi } from './kimi-core';
 import { resolvePromptSlot } from './prompt-request';
 import type { ModelProvider } from './types';
 
@@ -9,6 +9,7 @@ const DEFAULT_MODEL = 'kimi-k2.6';
 export const kimiProvider: ModelProvider = {
   id: 'kimi',
   labelKey: 'models.kimi',
+  endpoint: KIMI_ENDPOINT,
   requiresApiKey: true,
   defaultModel: DEFAULT_MODEL,
   supportsThinking: true,

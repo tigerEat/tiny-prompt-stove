@@ -16,6 +16,7 @@ export class SettingsDialog {
   readonly cancelButton: Locator;
   readonly closeButton: Locator;
   readonly error: Locator;
+  readonly apiEndpoint: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -24,6 +25,7 @@ export class SettingsDialog {
     this.cancelButton = this.root.getByTestId('settings-cancel');
     this.closeButton = this.root.getByTestId('settings-close');
     this.error = this.root.getByTestId('settings-error');
+    this.apiEndpoint = this.root.getByTestId('settings-api-endpoint');
   }
 
   async expectOpen(): Promise<void> {

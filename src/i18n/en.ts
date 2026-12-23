@@ -196,6 +196,7 @@ export default {
     close: 'Close',
     model: 'Model',
     mockNote: 'Offline Mock returns a synthetic local result. No API key needed.',
+    apiEndpoint: 'API endpoint',
     apiModel: 'API model',
     apiModelNote: 'Enter the model ID from the provider docs; each provider keeps its own value.',
     apiKey: 'API Key',

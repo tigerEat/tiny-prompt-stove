@@ -14,10 +14,14 @@ test.describe('[SMK] 冒烟测试', { tag: ['@smoke', '@p0'] }, () => {
     await expect(app.optimizeButton).toBeDisabled();
     await expect(app.resultEmpty).toContainText(UI.zh.resultEmptyTitle);
 
-    await expect(app.historyRailRoot).toBeVisible();
-    await expect(app.historyRail.empty).toBeVisible();
-    await expect(app.historyRail.items).toHaveCount(0);
-    await expect(app.historyToggle).toBeHidden();
+    await expect(page.getByTestId('history-rail')).toHaveCount(0);
+    await expect(app.historyToggle).toBeVisible();
+    await expect(app.historyToggleCount).toHaveCount(0);
+    await expect(app.historyDialogRoot).toBeHidden();
+
+    await app.openHistorySheet();
+    await app.historySheet.expectEmpty();
+    await app.closeHistorySheet();
   });
 
   test('[SMK-02] 离线 Mock 跑通输入→优化→结果→历史→刷新留存', async ({ app, page }) => {
@@ -35,12 +39,18 @@ test.describe('[SMK] 冒烟测试', { tag: ['@smoke', '@p0'] }, () => {
     await expect(app.resultMeta).toContainText(UI.zh.promptVersion);
     await expect(app.saveStatus).toHaveAttribute('data-status', 'saved');
     await expect(app.saveStatus).toContainText(UI.zh.saved);
-    await app.historyRail.expectCount(1);
-    await expect(app.historyRail.promptVersion()).toHaveText('v1.0.0');
+    await expect(app.historyToggleCount).toHaveText('1');
+    await app.openHistorySheet();
+    await app.historySheet.expectCount(1);
+    await expect(app.historySheet.promptVersion()).toHaveText('v1.0.0');
+    await app.closeHistorySheet();
 
     await page.reload();
     await app.expectStatus(UI.zh.statusMock);
-    await expect(app.historyRail.items).toHaveCount(1);
+    await expect(app.historyToggleCount).toHaveText('1');
+    await app.openHistorySheet();
+    await app.historySheet.expectCount(1);
+    await app.closeHistorySheet();
     await app.expectResultEmpty();
   });
 

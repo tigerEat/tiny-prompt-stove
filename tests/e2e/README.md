@@ -63,7 +63,7 @@ tests/e2e/
 
 - 所有稳定控件通过 `data-testid` 定位（`page.getByTestId` / 页面对象封装）。
 - 文本只用于断言，不用于定位控件；切语言后测试仍应可跑。
-- 重复组件（历史栏 / 历史抽屉）先用 `history-rail` 或 `history-dialog` 限定作用域。
+- 历史列表统一由 `history-dialog` 限定作用域（原 `history-rail` 已移除）；先通过页面对象打开抽屉，再在抽屉内断言。
 - 不用 `waitForTimeout`；用 web-first `expect`。需要构造加载态时优先让 Mock 延迟，
   由 UI 状态驱动。
 

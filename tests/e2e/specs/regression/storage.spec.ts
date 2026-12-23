@@ -21,10 +21,10 @@ test.describe('[REG] 存储降级', { tag: ['@regression', '@p2'] }, () => {
     await app.expectSuccess();
     await expect(app.saveStatus).toHaveAttribute('data-status', 'failed');
     await expect(app.saveStatus).toContainText(UI.zh.saveFailed);
-    await app.historyRail.expectCount(1);
+    await app.expectHistoryCount(1);
 
     await page.reload();
     await expect(app.storageBanner).toBeVisible();
-    await app.historyRail.expectCount(0);
+    await app.expectHistoryCount(0);
   });
 });

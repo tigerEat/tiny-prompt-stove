@@ -4,7 +4,7 @@ import {
 } from './chat-completions-core';
 import type { ProviderRequest } from './prompt-request';
 
-const ENDPOINT = 'https://api.deepseek.com/chat/completions';
+export const ENDPOINT = 'https://api.deepseek.com/chat/completions';
 const MODEL = 'deepseek-flash';
 
 export interface DeepSeekRequest extends ProviderRequest {

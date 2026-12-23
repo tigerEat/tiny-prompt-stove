@@ -201,11 +201,12 @@
 
 ### 5.1 版心与栏头（2026-12-14 精修）
 
-- 三栏共用 60px 栏头（手机 48px）与 1px hairline：标题 15px 宋体 + 3px 朱砂刻线；输入模式 tabs 的选中线压在同一条栏头线上，字数移到输入框页脚。
+- 输入与结果两栏共用 60px 栏头（手机 48px）与 1px hairline：标题 15px 宋体 + 3px 朱砂刻线；输入模式 tabs 的选中线压在同一条栏头线上，字数移到输入框页脚。
 - **结果区不再使用页边装订线、刻度或页边印记（2026-12-15 按用户确认移除，勿恢复）**：结果文字直接从结果标题文字的左边缘开始，不做页边缩进，也不绘制虚线、刻度或落印。
-- 栏宽：输入 / 结果默认 2 : 3（40% / 60%），历史栏 `clamp(292px, 21.5vw, 332px)`；结果正文与结果标题文字左对齐。
-- 前两栏之间是 18px 命中区的可调分隔区：不绘制常驻握柄或拖拽图标，悬停时仅显示 `col-resize` 光标；键盘聚焦遵循项目统一的 2px `--focus-ring` + 2px offset 焦点环。输入最小 340px、结果最小 360px，双击还原默认，方向键每步 24px（Shift 96px），比例写入 `proof.pane-split` 并跨刷新保留；历史栏宽度不参与拖拽，<768px 单列时隐藏。
-- 布局 token：`--layout-head-h`、`--layout-head-h-mobile`、`--layout-pane-pad`、`--layout-pane-pad-mobile`、`--layout-rail-w`。
+- 栏宽：输入 / 结果默认 2 : 3（40% / 60%），两栏占满整页宽度，不再有常驻历史栏；结果正文与结果标题文字左对齐。
+- 两栏之间是 18px 命中区的可调分隔区：不绘制常驻握柄或拖拽图标，悬停时仅显示 `col-resize` 光标；键盘聚焦遵循项目统一的 2px `--focus-ring` + 2px offset 焦点环。输入最小 340px、结果最小 360px，双击还原默认，方向键每步 24px（Shift 96px），比例写入 `proof.pane-split` 并跨刷新保留；<768px 单列时隐藏。
+- 历史记录不占第三栏：顶栏「历史记录」入口在所有宽度可见，有记录时带条数（≥1024px 显示文字，更窄时保留图标与条数），点击打开右侧 388px 全高历史抽屉；原生 dialog，Esc / 遮罩关闭，选中条目即载入并关闭抽屉，抽屉内的当前项保留朱砂左线与底色。手机沿用底部 82dvh sheet，空态只在抽屉内出现。
+- 布局 token：`--layout-head-h`、`--layout-head-h-mobile`、`--layout-pane-pad`、`--layout-pane-pad-mobile`。
 
 ---
 
@@ -304,7 +305,7 @@
 
 - 一句宋体标题 + 清楚的说明 + 一个下一步动作。
 - 可选低透明度方印水印；不使用恐怖插画。
-- 历史空态在侧栏内使用 dashed 边框的“残缺秘录”区，不铺满整页。
+- 历史空态在抽屉内使用 dashed 边框的“残缺秘录”区，不铺满整页。
 
 ---
 
@@ -360,7 +361,7 @@
 | `src/styles/base.css` | 全局 reset、浏览器表面、按钮、Badge、加载、氛围叠加层 `.atmos-overlay` |
 | `src/composables/useTheme.ts` | `proof.system` + `proof.theme` 双状态，写 `data-system` / `data-theme` / `theme-color` |
 | `src/composables/usePaneResize.ts` | 前两栏分隔把手的指针/键盘调整、最小宽度与 `proof.pane-split` 持久化 |
-| `src/App.vue` | 三栏工作台、背景材质、移动底栏、历史抽屉 |
+| `src/App.vue` | 两栏工作台、背景材质、移动底栏、历史抽屉 |
 | `src/components/AppHeader.vue` | 木纹顶栏、断角方印、状态标签、操作 |
 | `src/components/PromptInput.vue` | 旧纸记录框、分栏 Tabs、主操作 |
 | `src/components/ResultPane.vue` | 结果区、流式、空态/错误、复制 |

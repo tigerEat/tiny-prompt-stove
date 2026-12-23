@@ -10,6 +10,8 @@ test.describe('[FLOW] 多模型接入', { tag: ['@business', '@p1'] }, () => {
     await app.goto();
     let settings = await app.openSettings();
     await settings.chooseModel('openai');
+    await expect(settings.apiEndpoint).toBeVisible();
+    await expect(settings.apiEndpoint).toHaveText(OPENAI.endpoint);
     await expect(settings.root.getByTestId('settings-model-name')).toHaveValue(OPENAI.defaultModel);
     await expect(settings.root.getByTestId('settings-thinking')).toBeDisabled();
     await settings.fillModelName(OPENAI.model);
@@ -22,11 +24,13 @@ test.describe('[FLOW] 多模型接入', { tag: ['@business', '@p1'] }, () => {
     await app.expectSuccess();
     await expect(app.resultText).toContainText(OPENAI.resultText);
     await expect(app.resultMeta).toContainText(`OpenAI · ${OPENAI.model}`);
-    await expect(app.historyRail.items.first()).toContainText(`OpenAI · ${OPENAI.model}`);
+    await app.openHistorySheet();
+    await expect(app.historySheet.items.first()).toContainText(`OpenAI · ${OPENAI.model}`);
+    await app.closeHistorySheet();
 
     await openai.waitForCalls(1);
     const call = openai.calls[0];
-    expect(call.url).toBe('https://api.openai.com/v1/chat/completions');
+    expect(call.url).toBe(OPENAI.endpoint);
     expect(call.headers.authorization).toBe(`Bearer ${OPENAI.apiKey}`);
     expect(call.body.model).toBe(OPENAI.model);
     expect(call.body.stream).toBe(true);
@@ -54,6 +58,8 @@ test.describe('[FLOW] 多模型接入', { tag: ['@business', '@p1'] }, () => {
     await app.goto();
     let settings = await app.openSettings();
     await settings.chooseModel('anthropic');
+    await expect(settings.apiEndpoint).toBeVisible();
+    await expect(settings.apiEndpoint).toHaveText(ANTHROPIC.endpoint);
     await expect(settings.root.getByTestId('settings-model-name')).toHaveValue(ANTHROPIC.defaultModel);
     await settings.fillModelName(ANTHROPIC.model);
     await settings.fillKey(ANTHROPIC.apiKey);
@@ -67,11 +73,13 @@ test.describe('[FLOW] 多模型接入', { tag: ['@business', '@p1'] }, () => {
     await expect(app.resultText).toContainText(ANTHROPIC.resultText);
     await expect(app.reasoning).toBeVisible();
     await expect(app.reasoning).toContainText(ANTHROPIC.reasoning);
-    await expect(app.historyRail.items.first()).toContainText('思考');
+    await app.openHistorySheet();
+    await expect(app.historySheet.items.first()).toContainText('思考');
+    await app.closeHistorySheet();
 
     await anthropic.waitForCalls(1);
     const call = anthropic.calls[0];
-    expect(call.url).toBe('https://api.anthropic.com/v1/messages');
+    expect(call.url).toBe(ANTHROPIC.endpoint);
     expect(call.headers['x-api-key']).toBe(ANTHROPIC.apiKey);
     expect(call.headers['anthropic-version']).toBe('2023-06-01');
     expect(call.headers['anthropic-dangerous-direct-browser-access']).toBe('true');
@@ -100,6 +108,13 @@ test.describe('[FLOW] 多模型接入', { tag: ['@business', '@p1'] }, () => {
     await app.goto();
     let settings = await app.openSettings();
     await settings.chooseModel('qwen');
+    await expect(settings.apiEndpoint).toBeVisible();
+    await expect(settings.apiEndpoint).toHaveText(QWEN.endpoint);
+    const endpointLayout = await settings.apiEndpoint.evaluate((el) => ({
+      clientWidth: el.clientWidth,
+      scrollWidth: el.scrollWidth,
+    }));
+    expect(endpointLayout.scrollWidth).toBeLessThanOrEqual(endpointLayout.clientWidth);
     await expect(settings.root.getByTestId('settings-model-name')).toHaveValue(QWEN.defaultModel);
     await expect(settings.root.getByTestId('settings-thinking')).toBeEnabled();
     await settings.fillModelName(QWEN.model);
@@ -115,13 +130,13 @@ test.describe('[FLOW] 多模型接入', { tag: ['@business', '@p1'] }, () => {
     await expect(app.resultText).toContainText(QWEN.resultText);
     await expect(app.reasoning).toBeVisible();
     await expect(app.resultMeta).toContainText(`Qwen · ${QWEN.model}`);
-    await expect(app.historyRail.items.first()).toContainText(`Qwen · ${QWEN.model}`);
+    await app.openHistorySheet();
+    await expect(app.historySheet.items.first()).toContainText(`Qwen · ${QWEN.model}`);
+    await app.closeHistorySheet();
 
     await qwen.waitForCalls(1);
     const call = qwen.calls[0];
-    expect(call.url).toBe(
-      'https://cn-beijing.maas.qianwenaiapi.com/compatible-mode/v1/chat/completions',
-    );
+    expect(call.url).toBe(QWEN.endpoint);
     expect(call.headers.authorization).toBe(`Bearer ${QWEN.apiKey}`);
     expect(call.body.model).toBe(QWEN.model);
     expect(call.body.stream).toBe(true);
@@ -151,6 +166,8 @@ test.describe('[FLOW] 多模型接入', { tag: ['@business', '@p1'] }, () => {
     await app.goto();
     let settings = await app.openSettings();
     await settings.chooseModel('kimi');
+    await expect(settings.apiEndpoint).toBeVisible();
+    await expect(settings.apiEndpoint).toHaveText(KIMI.endpoint);
     await expect(settings.root.getByTestId('settings-model-name')).toHaveValue(KIMI.defaultModel);
     await expect(settings.root.getByTestId('settings-thinking')).toBeEnabled();
     await settings.fillModelName(KIMI.model);
@@ -166,11 +183,13 @@ test.describe('[FLOW] 多模型接入', { tag: ['@business', '@p1'] }, () => {
     await expect(app.resultText).toContainText(KIMI.resultText);
     await expect(app.reasoning).toBeVisible();
     await expect(app.resultMeta).toContainText(`Kimi · ${KIMI.model}`);
-    await expect(app.historyRail.items.first()).toContainText(`Kimi · ${KIMI.model}`);
+    await app.openHistorySheet();
+    await expect(app.historySheet.items.first()).toContainText(`Kimi · ${KIMI.model}`);
+    await app.closeHistorySheet();
 
     await kimi.waitForCalls(1);
     const call = kimi.calls[0];
-    expect(call.url).toBe('https://api.moonshot.cn/v1/chat/completions');
+    expect(call.url).toBe(KIMI.endpoint);
     expect(call.headers.authorization).toBe(`Bearer ${KIMI.apiKey}`);
     expect(call.body.model).toBe(KIMI.model);
     expect(call.body.stream).toBe(true);

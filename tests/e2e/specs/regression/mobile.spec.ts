@@ -6,7 +6,7 @@ test.describe('[REG] 移动端布局与抽屉', { tag: ['@regression', '@p1'] },
   test('[REG-50] <768px 单列布局、底部优化与历史抽屉', async ({ app }) => {
     await app.goto();
 
-    await expect(app.historyRailRoot).toBeHidden();
+    await expect(app.page.getByTestId('history-rail')).toHaveCount(0);
     await expect(app.paneResizer).toBeHidden();
     await expect(app.historyToggle).toBeVisible();
     await expect(app.themeToggle).toBeHidden();
@@ -23,7 +23,7 @@ test.describe('[REG] 移动端布局与抽屉', { tag: ['@regression', '@p1'] },
     await expect(app.mobileOptimize).toBeEnabled();
     await app.mobileOptimize.click();
     await app.expectSuccess();
-    await app.historyRail.expectCount(1);
+    await expect(app.historyToggleCount).toHaveText('1');
 
     await app.openHistorySheet();
     await app.historySheet.expectCount(1);
@@ -130,6 +130,6 @@ test.describe('[REG] 移动端布局与抽屉', { tag: ['@regression', '@p1'] },
     await expect(app.saveStatus).toHaveAttribute('data-status', 'saved');
     await expect(app.mobileAnalyze).toBeEnabled();
     await expect(app.mobileOptimize).toBeEnabled();
-    await app.historyRail.expectCount(2);
+    await app.expectHistoryCount(2);
   });
 });

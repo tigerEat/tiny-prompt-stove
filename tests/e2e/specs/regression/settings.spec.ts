@@ -60,16 +60,19 @@ test.describe('[REG] 设置与全局外观', { tag: ['@regression', '@p1'] }, ()
     await expect(app.promptInput).toHaveAccessibleName(UI.en.inputTitle);
 
     await seedAppState(app.page, { history: [HISTORY_SEED.expression, HISTORY_SEED.task] });
-    await app.historyRail.expectCount(2);
-    await expect(app.historyRail.count).toHaveText(UI.en.historyMany);
+    await app.openHistorySheet();
+    await app.historySheet.expectCount(2);
+    await expect(app.historySheet.count).toHaveText(UI.en.historyMany);
 
-    await app.historyRail.deleteEntry(0);
-    await app.historyRail.expectCount(1);
-    await expect(app.historyRail.count).toHaveText(UI.en.historyOne);
+    await app.historySheet.deleteEntry(0);
+    await app.historySheet.expectCount(1);
+    await expect(app.historySheet.count).toHaveText(UI.en.historyOne);
 
-    await app.historyRail.deleteEntry(0);
-    await app.historyRail.expectEmpty();
-    await expect(app.historyRail.empty).toContainText(UI.en.noHistory);
+    await app.historySheet.deleteEntry(0);
+    await app.historySheet.expectEmpty();
+    await expect(app.historySheet.empty).toContainText(UI.en.noHistory);
+    await app.closeHistorySheet();
+    await expect(app.historyToggleCount).toHaveCount(0);
 
     await page.reload();
     await expect(page).toHaveTitle(UI.en.documentTitle);

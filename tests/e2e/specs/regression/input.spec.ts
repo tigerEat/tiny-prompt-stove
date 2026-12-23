@@ -13,7 +13,7 @@ test.describe('[REG] 输入区行为', { tag: ['@regression', '@p1'] }, () => {
 
     await app.promptInput.press('Control+Enter');
     await app.expectResultEmpty();
-    await app.historyRail.expectCount(0);
+    await app.expectHistoryCount(0);
   });
 
   test('[REG-02] 示例、清空与按码点计数', async ({ app }) => {
@@ -47,7 +47,7 @@ test.describe('[REG] 输入区行为', { tag: ['@regression', '@p1'] }, () => {
     await app.promptInput.press('Control+Enter');
     await app.expectSuccess();
     await expect(app.resultText).toContainText(PROMPTS.expression);
-    await app.historyRail.expectCount(1);
+    await app.expectHistoryCount(1);
   });
 
   test('[REG-04] 输入变更提示与再次优化', async ({ app }) => {
@@ -67,6 +67,6 @@ test.describe('[REG] 输入区行为', { tag: ['@regression', '@p1'] }, () => {
     await app.expectSuccess();
     await expect(app.resultText).toContainText(nextPrompt);
     await expect(app.resultMeta).not.toContainText(UI.zh.inputChanged);
-    await app.historyRail.expectCount(2);
+    await app.expectHistoryCount(2);
   });
 });

@@ -1,12 +1,13 @@
 import { AppError } from '../utils/errors';
 import { PROMPT_VARIANTS, buildOptimizerUserContent } from '../prompts/optimizer';
-import { requestDeepSeek } from './deepseek-core';
+import { ENDPOINT as DEEPSEEK_ENDPOINT, requestDeepSeek } from './deepseek-core';
 import { resolvePromptSlot } from './prompt-request';
 import type { ModelProvider } from './types';
 
 export const deepseekProvider: ModelProvider = {
   id: 'deepseek-flash',
   labelKey: 'models.deepseek',
+  endpoint: DEEPSEEK_ENDPOINT,
   requiresApiKey: true,
   supportsThinking: true,
   async optimize(input, signal) {

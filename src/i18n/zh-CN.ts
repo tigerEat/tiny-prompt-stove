@@ -196,6 +196,7 @@ export default {
     close: '关闭',
     model: '模型',
     mockNote: '离线 Mock 使用本地合成结果，不需要 API Key，用于离线演示。',
+    apiEndpoint: 'API 地址',
     apiModel: 'API 模型',
     apiModelNote: '填写服务商文档中的模型 ID；切换提供方后各自保存。',
     apiKey: 'API Key',

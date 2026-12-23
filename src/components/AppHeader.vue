@@ -8,6 +8,10 @@ import { getProvider } from '../providers/registry';
 import BrandMark from './BrandMark.vue';
 import Icon from './Icon.vue';
 
+const props = defineProps<{
+  historyCount: number;
+}>();
+
 defineEmits<{
   'open-settings': [];
   'open-history': [];
@@ -43,6 +47,14 @@ const systemLabel = computed(
 );
 
 const systemButtonLabel = computed(() => t('header.systemMode.' + system.value));
+
+const historyLabel = computed(() => {
+  const base = t('header.history');
+  const n = props.historyCount;
+  if (n <= 0) return base;
+  const count = n === 1 ? t('history.countOne', { n }) : t('history.count', { n });
+  return `${base} · ${count}`;
+});
 </script>
 
 <template>
@@ -61,13 +73,21 @@ const systemButtonLabel = computed(() => t('header.systemMode.' + system.value))
 
       <button
         type="button"
-        class="icon-btn history-toggle"
+        class="text-btn history-toggle"
         data-testid="history-toggle"
-        :aria-label="t('header.history')"
-        :title="t('header.history')"
+        aria-haspopup="dialog"
+        :aria-label="historyLabel"
+        :title="historyLabel"
         @click="$emit('open-history')"
       >
-        <Icon name="history" />
+        <Icon name="history" :size="14" />
+        <span class="history-toggle-label">{{ t('header.history') }}</span>
+        <span
+          v-if="historyCount > 0"
+          class="history-toggle-count"
+          data-testid="history-toggle-count"
+          aria-hidden="true"
+        >{{ historyCount }}</span>
       </button>
 
       <button
@@ -253,12 +273,39 @@ const systemButtonLabel = computed(() => t('header.systemMode.' + system.value))
 }
 
 .history-toggle {
-  display: none;
+  gap: 6px;
+  padding: 0 9px 0 8px;
+  color: var(--text-secondary);
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: 0.03em;
 }
 
-@media (max-width: 1279px) {
+.history-toggle-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: var(--radius-xs);
+  background: var(--sig-wash);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  line-height: 1;
+}
+
+@media (max-width: 1023px) {
   .history-toggle {
-    display: inline-grid;
+    gap: 4px;
+    padding: 0 7px;
+  }
+
+  .history-toggle-label {
+    display: none;
   }
 }
 
@@ -306,6 +353,12 @@ const systemButtonLabel = computed(() => t('header.systemMode.' + system.value))
   .brand-name {
     font-size: 16px;
     letter-spacing: 0.1em;
+  }
+
+  .history-toggle {
+    min-width: 32px;
+    height: 32px;
+    padding: 0 8px;
   }
 }
 </style>

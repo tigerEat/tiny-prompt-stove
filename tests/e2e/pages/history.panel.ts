@@ -1,6 +1,6 @@
 import { expect, type Locator } from '@playwright/test';
 
-/** Scoped wrapper for the desktop history rail or the mobile history sheet. */
+/** Scoped wrapper for the history drawer (desktop side sheet, mobile bottom sheet). */
 export class HistoryPanel {
   readonly root: Locator;
   readonly items: Locator;

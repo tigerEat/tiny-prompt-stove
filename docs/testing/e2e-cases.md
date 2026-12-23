@@ -18,7 +18,7 @@
 
 | ID | 优先级 | 文件 | 场景 | 关键断言 |
 | --- | --- | --- | --- | --- |
-| SMK-01 | P0 | `smoke/app-boot.spec.ts` | 首屏加载 | 标题、暗色主题、无 Key 状态、输入可编辑、优化禁用、空态、历史空态、桌面历史栏可见 |
+| SMK-01 | P0 | `smoke/app-boot.spec.ts` | 首屏加载 | 标题、暗色主题、无 Key 状态、输入可编辑、优化禁用、空态、无第三栏、顶栏历史入口可见、打开抽屉后历史空态可见 |
 | SMK-02 | P0 | `smoke/app-boot.spec.ts` | 离线 Mock 闭环 | 切 Mock → 输入 → 优化 → 结果与模式标记 → 保存成功 → 历史 1 条 → 刷新后仍在、结果为空白态 |
 | SMK-03 | P0 | `smoke/app-boot.spec.ts` | 语言与主题 | 中→英、标题/lang 更新；dark→system→light；刷新后语言与主题保持 |
 
@@ -33,13 +33,13 @@
 | FLOW-05 | P1 | `business/history.spec.ts` | 历史操作 | 2 条排序与计数、点击回填/结果/meta/激活态、单条删除、清空取消、清空确认、空态 |
 | FLOW-06 | P1 | `business/history.spec.ts` | 落库与复制 | IndexedDB 记录字段完整（含 `promptId` / `promptVersion` / `fromAnalysis`）；直接优化的记录不带分析标记；结果与历史显示提示词版本；复制按钮反馈；剪贴板内容与落库结果一致（兼容 CRLF） |
 | FLOW-07 | P1 | `business/history.spec.ts` | 旧版本升级与刷新持久化 | v2 历史经 v4 升级保留、`promptId` 回填、`promptVersion` 保持未记录、`fromAnalysis: false`；v3 历史经 v4 升级时仅 `task-revision` 记录为 `fromAnalysis: true` 并显示“分析”标记；历史条目、Mock 模式、thinking 在刷新后保持 |
-| FLOW-08 | P0 | `business/settings.spec.ts` | Key 生命周期 | Mock 切换、DeepSeek 缺 Key 校验、保存/记住/刷新回填、删除已存 Key、状态胶囊变化 |
+| FLOW-08 | P0 | `business/settings.spec.ts` | Key 生命周期 | DeepSeek 设置显示只读 API 地址、切到 Mock 隐藏地址、DeepSeek 缺 Key 校验、保存/记住/刷新回填、删除已存 Key、状态胶囊变化 |
 | FLOW-09 | P0 | `business/settings.spec.ts` | 思考设置 | Mock 结果展示思考、历史 R、刷新后设置保持 |
 | FLOW-10 | P1 | `business/streaming.spec.ts` | 流式呈现 | 请求未完成即显示“思考过程（实时）”与流式正文；加载文案随思考/生成切换；结束后 live 区消失、思考转折叠、结果落库 1 条 |
-| FLOW-11 | P1 | `business/providers.spec.ts` | OpenAI 配置与契约 | 设置显示默认模型并可修改；思考开关禁用；保存后请求带 Bearer、模型、system / user 消息与 `<task_data>`；结果与历史标注模型；刷新后 Key / 模型 / 记住状态保持 |
-| FLOW-12 | P1 | `business/providers.spec.ts` | Anthropic 配置与契约 | 设置显示默认模型；开启深度思考；请求带 `x-api-key`、版本头、直连头、system、user、`thinking` 与 `max_tokens`；思考流展示并进历史；刷新后 Key / 模型 / 思考保持 |
-| FLOW-13 | P1 | `business/providers.spec.ts` | Qwen 配置与契约 | 设置显示默认模型并可修改；开启深度思考；请求带 Bearer、模型、system / user 消息、`<task_data>` 与 `enable_thinking`；思考流展示并进历史；刷新后 Key / 模型 / 思考保持 |
-| FLOW-14 | P1 | `business/providers.spec.ts` | Kimi 配置与契约 | 设置显示默认模型并可修改；开启深度思考；请求带 Bearer、模型、system / user 消息、`<task_data>` 与 `thinking.type`；思考流展示并进历史；刷新后 Key / 模型 / 思考保持 |
+| FLOW-11 | P1 | `business/providers.spec.ts` | OpenAI 配置与契约 | 设置显示只读 API 地址与默认模型并可修改；思考开关禁用；请求 URL 与显示的地址一致；保存后请求带 Bearer、模型、system / user 消息与 `<task_data>`；结果与历史标注模型；刷新后 Key / 模型 / 记住状态保持 |
+| FLOW-12 | P1 | `business/providers.spec.ts` | Anthropic 配置与契约 | 设置显示只读 API 地址与默认模型；请求 URL 与显示的地址一致；开启深度思考；请求带 `x-api-key`、版本头、直连头、system、user、`thinking` 与 `max_tokens`；思考流展示并进历史；刷新后 Key / 模型 / 思考保持 |
+| FLOW-13 | P1 | `business/providers.spec.ts` | Qwen 配置与契约 | 设置显示只读 API 地址与默认模型并可修改；长地址完整显示；请求 URL 与显示的地址一致；开启深度思考；请求带 Bearer、模型、system / user 消息、`<task_data>` 与 `enable_thinking`；思考流展示并进历史；刷新后 Key / 模型 / 思考保持 |
+| FLOW-14 | P1 | `business/providers.spec.ts` | Kimi 配置与契约 | 设置显示只读 API 地址与默认模型并可修改；请求 URL 与显示的地址一致；开启深度思考；请求带 Bearer、模型、system / user 消息、`<task_data>` 与 `thinking.type`；思考流展示并进历史；刷新后 Key / 模型 / 思考保持 |
 | FLOW-15 | P0 | `business/task-analysis.spec.ts` | 任务分析入口 | 「分析问题」只在任务优化模式出现；空输入、无 Key 或表达模式不可用 |
 | FLOW-16 | P0 | `business/task-analysis.spec.ts` | 分析 → 编辑 → 模型改稿 → 应用修改稿 | 任务分析与改稿请求均带 `stream: false` 并解析非流式 JSON；分析使用 `task-analysis@1.1.0`，提示词只要求 `problem` / `suggestion`，不包含 `severity` / `impact`；响应只有问题与建议两字段即可通过校验，卡片不展示严重程度或影响；建议可编辑与恢复；改稿请求仅包含原稿与勾选、编辑后的建议文本数组，不含 `problem`；模型改稿加载态、diff 高亮、撤销保留选择与编辑；未应用草稿不写历史；应用修改稿后写回原稿、以 `task-revision@1.1.0` 与 `fromAnalysis: true` 落库、历史项显示“分析”标记，可继续编辑、优化与再次分析 |
 | FLOW-17 | P0 | `business/task-analysis.spec.ts` | 非法分析结果重试 | 缺少 `suggestion` 等必需字段时显示格式错误、不渲染卡片；重试成功后显示 4 张卡片；不写历史 |
@@ -53,7 +53,7 @@
 
 | ID | 优先级 | 文件 | 场景 | 关键断言 |
 | --- | --- | --- | --- | --- |
-| REG-53 | P1 | `regression/layout.spec.ts` | 双栏宽度调整 | 默认输入区更窄；分隔区为 separator 且悬停为 col-resize 光标；拖拽放宽、历史栏宽度不变、刷新后保持 |
+| REG-53 | P1 | `regression/layout.spec.ts` | 双栏宽度调整 | 默认输入区更窄；两栏占满工作区、无历史栏；分隔区为 separator 且悬停为 col-resize 光标；拖拽放宽、刷新后保持 |
 | REG-54 | P1 | `regression/layout.spec.ts` | 键盘调整与还原 | 方向键微调宽度（Shift 加大步进），双击还原默认 |
 
 ### 输入区（4）
@@ -106,7 +106,7 @@
 
 | ID | 优先级 | 文件 | 场景 | 关键断言 |
 | --- | --- | --- | --- | --- |
-| REG-50 | P1 | `regression/mobile.spec.ts` | 移动布局 | 历史栏与分隔把手隐藏、历史按钮可见、主题/语言/状态隐藏、底部操作条；Mock 优化成功；抽屉 1 条 |
+| REG-50 | P1 | `regression/mobile.spec.ts` | 移动布局 | 不存在桌面历史栏、分隔把手隐藏、历史按钮可见、主题/语言/状态隐藏、底部操作条；Mock 优化成功；顶栏计数与抽屉 1 条 |
 | REG-51 | P1 | `regression/mobile.spec.ts` | 移动设置外观 | 主题切换立即生效；切英文；关闭后英文界面；刷新后标题/主题保持 |
 | REG-52 | P1 | `regression/mobile.spec.ts` | 移动历史回放 | 抽屉 2 条；点击回填并自动关闭；再次打开/关闭正常 |
 | REG-55 | P1 | `regression/mobile.spec.ts` | 移动任务分析 | 任务优化模式底部出现「分析问题」；Mock 分析后固定应用栏可用；改稿后显示复制 / 撤销 / 应用修改稿且无横向溢出；撤销回建议列表；待应用草稿不阻断移动端历史抽屉；返回草稿仍可应用落库并恢复编辑、优化与再次分析 |

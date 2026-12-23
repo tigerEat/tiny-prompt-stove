@@ -5,7 +5,7 @@ import {
 import type { ModelRequest } from './prompt-request';
 
 // Official OpenAI-compatible endpoint; it supports browser CORS preflight.
-const ENDPOINT =
+export const ENDPOINT =
   'https://cn-beijing.maas.qianwenaiapi.com/compatible-mode/v1/chat/completions';
 
 export type QwenRequest = ModelRequest;

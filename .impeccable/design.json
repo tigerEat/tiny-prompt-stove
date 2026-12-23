@@ -150,10 +150,6 @@
     ],
     "breakpoints": [
       {
-        "name": "history-rail",
-        "value": "1280px"
-      },
-      {
         "name": "mobile",
         "value": "767px"
       }

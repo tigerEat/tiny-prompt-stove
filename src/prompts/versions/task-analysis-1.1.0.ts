@@ -18,8 +18,6 @@ export const TASK_ANALYZER_SYSTEM_PROMPT = String.raw`# 角色
 # 目标
 理解用户提示词的意图与任务目标，系统分析其中存在的关键问题，并提供有针对性的改进建议。
 
-
-
 # 约束
 - 不偏离用户的原始意图
 

@@ -7,12 +7,17 @@ test.describe('[FLOW] 设置与持久化', { tag: ['@business', '@p0'] }, () => 
     await app.expectStatus(UI.zh.statusNoKey);
 
     let settings = await app.openSettings();
+    await expect(settings.apiEndpoint).toBeVisible();
+    await expect(settings.apiEndpoint).toHaveText(DEEPSEEK.endpoint);
     await settings.chooseModel('mock');
+    await expect(settings.apiEndpoint).toHaveCount(0);
     await settings.save();
     await app.expectStatus(UI.zh.statusMock);
 
     settings = await app.openSettings();
     await settings.chooseModel('deepseek-flash');
+    await expect(settings.apiEndpoint).toBeVisible();
+    await expect(settings.apiEndpoint).toHaveText(DEEPSEEK.endpoint);
     await expect(settings.root.getByTestId('settings-remember')).toBeChecked();
     await settings.saveButton.click();
     await settings.expectError(UI.zh.settingsKeyRequired);
@@ -47,7 +52,9 @@ test.describe('[FLOW] 设置与持久化', { tag: ['@business', '@p0'] }, () => 
     await app.optimize(PROMPTS.expression);
     await app.expectSuccess();
     await expect(app.reasoning).toBeVisible();
-    await expect(app.historyRail.items.first()).toContainText('思考');
+    await app.openHistorySheet();
+    await expect(app.historySheet.items.first()).toContainText('思考');
+    await app.closeHistorySheet();
 
     await page.reload();
     await app.expectStatus(UI.zh.statusMock);

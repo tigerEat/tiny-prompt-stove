@@ -102,7 +102,7 @@ test.describe('[REG] 深链错误映射与不写历史', { tag: ['@regression', 
       await app.expectError();
       await expect(app.errorMessage).toHaveText(errorCase.message);
       await expect(app.retryButton).toBeEnabled();
-      await app.historyRail.expectCount(0);
+      await app.expectHistoryCount(0);
 
       if (errorCase.settingsAction) {
         await expect(app.resultOpenSettings).toBeVisible();
