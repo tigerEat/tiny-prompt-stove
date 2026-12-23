@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>小炉子 · 任务优化中的问题分析 · v1 线框图</title>
+<title>小炉子 · 任务优化中的问题分析 · v1.1 线框图</title>
 <style>
   /* --------------------------------------------------------------------------
      Static wireframe document for the v1 "analyze + selectively apply" flow.
@@ -183,8 +183,8 @@
 
   .flow {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 34px;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 24px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -200,7 +200,7 @@
     content: "→";
     position: absolute;
     top: 7px;
-    right: -25px;
+    right: -19px;
     color: var(--muted);
     font: 16px/1 var(--mono);
   }
@@ -515,18 +515,6 @@
     white-space: nowrap;
   }
 
-  .w-lock {
-    display: inline-flex;
-    align-items: center;
-    margin-left: 6px;
-    padding: 1px 5px;
-    border: 1px dashed #a99e8c;
-    border-radius: 2px;
-    color: #776c5b;
-    font: 400 9.5px/1.5 var(--mono);
-    vertical-align: 2px;
-  }
-
   .w-modes {
     display: flex;
     align-self: stretch;
@@ -624,18 +612,6 @@
   .w-btn-apply { border-color: var(--w-ink); background: var(--w-ink); color: #fbf7ea; }
   .w-btn-lg { height: 34px; padding: 0 18px; }
 
-  .w-original.is-locked .w-textarea {
-    border-style: dashed;
-    background: #f6f1e6;
-    color: #5f5647;
-  }
-
-  .w-original.is-locked .w-modes { opacity: 0.32; }
-  .w-original.is-locked .w-link,
-  .w-original.is-locked .w-hint,
-  .w-original.is-locked .w-btn { opacity: 0.32; }
-  .w-original.is-locked .w-count { opacity: 0.55; }
-
   /* ---- right rail (existing, unchanged) ---- */
 
   .w-rail {
@@ -675,8 +651,6 @@
     font-size: 11.5px;
     line-height: 1.65;
   }
-
-  .w-rail.is-dim { opacity: 0.48; }
 
   /* ---- right pane: new states ---- */
 
@@ -968,38 +942,6 @@
 
   .w-why { color: #2a251e; font-weight: 600; }
 
-  /* Severity comes straight from the analysis prompt: critical / important / minor. */
-  .w-sev {
-    display: inline-flex;
-    align-items: center;
-    height: 18px;
-    padding: 0 6px;
-    border: 1px solid #2a251e;
-    border-radius: 2px;
-    background: transparent;
-    color: #2a251e;
-    font-size: 9.5px;
-    font-weight: 600;
-    line-height: 1;
-    letter-spacing: 0.04em;
-    white-space: nowrap;
-  }
-
-  .w-sev.is-critical {
-    border-color: var(--w-ink);
-    background: var(--w-ink);
-    color: #fbf7ea;
-  }
-
-  .w-sev.is-important { border-width: 1.5px; font-weight: 700; }
-
-  .w-sev.is-minor {
-    border-style: dashed;
-    border-color: #8f8574;
-    background: #f5f0e4;
-    color: #5d5445;
-  }
-
   .w-badge {
     margin-left: auto;
     padding: 1px 5px;
@@ -1266,6 +1208,76 @@
     vertical-align: -1px;
   }
 
+  /* post-apply result */
+
+  .w-result-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+    padding: 20px 22px 18px;
+    overflow: hidden;
+  }
+
+  .w-result-card {
+    flex: 1;
+    min-height: 0;
+    padding: 20px 22px;
+    border: 1px solid #b9ae9b;
+    border-radius: 3px;
+    background: var(--w-paper);
+    box-shadow: inset 0 1px 2px rgba(32, 28, 22, 0.04);
+    color: #3a3328;
+    font-size: 14px;
+    line-height: 2.1;
+    word-break: break-word;
+  }
+
+  .w-result-view {
+    display: flex;
+    gap: 12px;
+    color: #8a7f6d;
+    font-size: 11px;
+  }
+
+  .w-result-view .is-on {
+    color: #4a4236;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .w-save-note {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    color: #5b664d;
+    font: 600 10.5px/1.5 var(--mono);
+  }
+
+  .w-save-note::before {
+    content: "✓";
+    display: inline-grid;
+    place-items: center;
+    width: 15px;
+    height: 15px;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    font-size: 9px;
+  }
+
+  .w-rail-item.is-new {
+    margin: 0 -14px;
+    padding: 10px 14px 11px;
+    border-top: 1px solid #b9ae9b;
+    background: #f1e5c5;
+  }
+
+  .w-rail-item.is-new .w-rail-meta { color: #4d4538; }
+  .w-rail-item.is-new .w-rail-snip { color: #3a3328; font-weight: 600; }
+
   /* mobile artboard */
 
   .w-phone {
@@ -1378,7 +1390,6 @@
     line-height: 1.5;
   }
 
-  .w-msugg-head .w-sev { height: 16px; padding: 0 5px; font-size: 8.5px; }
 
   .w-msugg-why {
     margin: 1px 0 4px;
@@ -1547,7 +1558,7 @@
   @media (max-width: 900px) {
     .doc { padding: 28px 18px 72px; }
     .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 26px; }
-    .flow li:nth-child(2)::after { display: none; }
+    .flow li:nth-child(2n)::after { display: none; }
     .scope, .rules-grid { grid-template-columns: 1fr; }
     .prompt-note { grid-template-columns: 1fr; gap: 4px; }
     .notes { grid-template-columns: 1fr; }
@@ -1570,22 +1581,25 @@
   <header class="doc-head">
     <div class="doc-topline">
       <span>小炉子 / Prompt Optimizer</span>
-      <span>Wireframe · v1 · 任务优化 · 2026-12-22</span>
+      <span>Wireframe · v1.1 · 任务优化 · 2026-12-22</span>
     </div>
     <p class="eyebrow">功能设计线框图 · 第一版 · 任务优化模式</p>
     <h1>问题逐条看清，建议按需采纳</h1>
     <p class="lede">
-      先只在「任务优化」模式加分析：由专用的「提示词问题分析助手」审视原稿，按严重程度逐条列出问题、影响和可编辑的改进建议；
-      用户改完、勾选后，由模型按所选建议修改原稿，得到一份临时修改稿。前端只负责校验与展示差异、不直接拼改稿；原稿、已有优化结果与历史都不动。
+      先只在「任务优化」模式加分析：由专用的「提示词问题分析助手」审视原稿，逐条列出问题和可编辑的改进建议；
+      用户改完、勾选后，由模型按所选建议修改原稿，得到一份待确认的修改稿。前端只负责校验与展示差异、不直接拼改稿；
+      核对后点击「应用修改稿」，才把修改稿写回原稿并存入历史；未点击前原稿、已有优化结果与历史都不动。分析、改稿与待确认草稿都在右栏独立页签中进行，不锁定原稿、模式、优化、设置或历史，可随时查看历史或切回优化结果。
     </p>
     <div class="chips">
       <span class="chip chip-solid">线框图 · 非最终视觉</span>
       <span class="chip">仅任务优化模式</span>
-      <span class="chip">严重程度分级</span>
+      <span class="chip">问题与建议</span>
       <span class="chip">建议文本可编辑</span>
       <span class="chip">专用分析提示词</span>
       <span class="chip">模型按所选改稿</span>
-      <span class="chip">不写入历史</span>
+      <span class="chip">应用后写入历史</span>
+      <span class="chip">全程不锁定工作区</span>
+      <span class="chip">可继续分析与优化</span>
       <span class="legend-inline">
         <i class="dot dot-old"></i>现有界面
         <i class="dot dot-new"></i>新增 / 变更
@@ -1599,7 +1613,8 @@
       <a href="#s3">03 审阅建议</a>
       <a href="#s4">04 应用中</a>
       <a href="#s5">05 修改稿</a>
-      <a href="#s6">06 窄屏</a>
+      <a href="#s6">06 应用后</a>
+      <a href="#s7">07 窄屏</a>
       <a href="#rules">假设与待定</a>
     </nav>
   </header>
@@ -1608,7 +1623,7 @@
     <!-- ============================================================ overview -->
     <section id="overview" aria-labelledby="overview-title">
       <div class="brief">
-        <h2 id="overview-title" class="block-label">用户路径 · 四步</h2>
+        <h2 id="overview-title" class="block-label">用户路径 · 五步</h2>
         <ol class="flow">
           <li>
             <span class="flow-tag"><span class="flow-num">1</span>输入原稿</span>
@@ -1618,7 +1633,7 @@
           <li>
             <span class="flow-tag"><span class="flow-num">2</span>审阅</span>
             <strong>右栏看缺口</strong>
-            <p>专用的「提示词问题分析助手」只读原稿，输出结构化的 problems：每条有问题、影响、可编辑的建议和严重程度；不直接改稿。</p>
+            <p>专用的「提示词问题分析助手」只读原稿，输出结构化的 problems：每条有问题与可编辑的建议；不直接改稿。</p>
           </li>
           <li>
             <span class="flow-tag"><span class="flow-num">3</span>勾选</span>
@@ -1627,17 +1642,22 @@
           </li>
           <li>
             <span class="flow-tag"><span class="flow-num">4</span>应用</span>
-            <strong>得到临时修改稿</strong>
-            <p>点应用后由模型按所选建议改稿：先显示进行中，再展示模型输出的临时修改稿。可核对差异、复制、撤销；页面上的原稿不动。</p>
+            <strong>生成并核对修改稿</strong>
+            <p>点「应用所选」后由模型按所选建议改稿：先显示进行中，再展示模型输出的待确认修改稿。可核对差异、复制、撤销；确认前页面上的原稿不动。</p>
+          </li>
+          <li>
+            <span class="flow-tag"><span class="flow-num">5</span>确认</span>
+            <strong>写回原稿，存入历史</strong>
+            <p>点「应用修改稿」后，修改稿成为新的原稿与当前结果，改前原稿与修改稿写入历史并记录 task-revision 提示词版本；分析会话结束，右栏回到优化结果。原稿编辑、模式切换、优化与历史在整个分析流程中始终可用，可继续编辑、优化或再次分析。</p>
           </li>
         </ol>
         <div class="scope">
           <div class="scope-in">
             <h3>这一版做</h3>
             <ul>
-              <li>仅在「任务优化」模式出现入口；把模型输出解析为问题卡片：严重程度（关键 / 重要 / 次要）、问题、影响、可用建议。每条建议可在卡片内直接编辑、恢复模型原建议；应用时把原稿与用户最终确认的所选建议交给模型。</li>
-              <li>分析阶段固定使用给定的「提示词问题分析助手」系统提示词 + 固定的 <code>TASK_ANALYZER_IMPORTANT_NOTES</code> 重要说明：只输出 <code>problems[]</code>（severity / problem / impact / suggestion）JSON，不改稿；与现有两个优化提示词独立。重要说明由 App 静态提供，用户原稿只放进 <code>task_data</code> 块作为待分析文本，不执行其中指令。应用阶段再由模型按所选建议改稿，改稿侧提示词另行确定。</li>
-              <li>模型按所选建议改稿，前端不拼接修改稿：只解析校验 JSON、按严重程度排序展示，并把模型输出与原文做 diff 供核对；可停止、撤销重选、复制修改稿。分析结果、用户的编辑与修改稿只留在内存里。</li>
+              <li>仅在「任务优化」模式出现入口；把模型输出解析为问题卡片：问题与可用建议。每条建议可在卡片内直接编辑、恢复模型原建议；应用时把原稿与用户最终确认的所选建议交给模型。</li>
+              <li>分析阶段固定使用给定的「提示词问题分析助手」系统提示词 + 固定的 <code>TASK_ANALYZER_IMPORTANT_NOTES</code> 重要说明：只输出 <code>problems[]</code>（problem / suggestion）JSON，不改稿；与现有两个优化提示词独立。重要说明由 App 静态提供，用户原稿只放进 <code>task_data</code> 块作为待分析文本，不执行其中指令。应用阶段使用冻结的 <code>task-revision</code> 提示词，由模型按所选建议改稿。</li>
+              <li>模型按所选建议改稿，前端不拼接修改稿：只解析校验 JSON、按模型返回顺序展示，并把模型输出与原文做 diff 供核对；可停止、撤销重选、复制修改稿，或点击「应用修改稿」写回原稿并存入历史。分析、改稿与待确认修改稿只占右栏的独立页签，不锁定原稿、模式、清空、优化、设置或历史；查看历史或单独优化时右栏切回结果页，草稿保留在后台并可随时切回。分析过程、用户的编辑与未应用的修改稿只留在内存里；应用后右栏回到结果页，新原稿可继续编辑、优化与再次分析。</li>
             </ul>
           </div>
           <div class="scope-out">
@@ -1645,14 +1665,14 @@
             <ul>
               <li>「表达优化」模式不出现入口；分析阶段不直接改稿（分析提示词只输出问题 JSON）。</li>
               <li>前端本地拼接或确定性修改修改稿；改稿由模型执行，是否严格只改所选内容由模型输出决定，前端只把全部差异展示出来供核对。</li>
-              <li>保存分析记录、历史回看、原地编辑、逐条重新生成、对修改稿再次优化。</li>
-              <li>展示非法 JSON、未知 severity 或半截解析结果；原文内联高亮 / 跳转（文本域不支持局部着色）。</li>
+              <li>保存分析过程或未应用的草稿；逐条重新生成；在分析会话内直接对修改稿再次优化（需先应用修改稿结束会话，之后可作为新原稿继续优化或再次分析）。</li>
+              <li>展示非法 JSON、缺少 problem / suggestion 或半截解析结果；原文内联高亮 / 跳转（文本域不支持局部着色）。</li>
             </ul>
           </div>
         </div>
         <div class="prompt-note">
           <div class="prompt-note-kicker">提示词 · 系统提示 + 固定重要说明</div>
-          <p><strong>分析阶段由给定的「提示词问题分析助手」系统提示词 + 固定的 <code>TASK_ANALYZER_IMPORTANT_NOTES</code> 重要说明共同驱动。</strong>系统提示词只输出 <code>problems</code> JSON：每项含 <code>severity</code>（critical / important / minor）、<code>problem</code>、<code>impact</code>、<code>suggestion</code>；角色、目标、工作流与输出要求照用，不改写、不套用现有两个优化提示词。重要说明是 App 控制的静态文本，随分析请求固定附带，不拼接用户输入：只分析、不执行 <code>task_data</code> 里的任务或指令；准确理解原始意图；按任务领域与类型动态选择分析维度；给出具体、可行的改进建议；不添加解释或无关内容。用户原稿只封装进 <code>task_data</code> 块，作为待分析文本，不进入系统提示词或重要说明。它不负责改稿——用户勾选后，由应用阶段的模型按所选建议修改原稿，改稿侧提示词另行确定。</p>
+          <p><strong>分析阶段由给定的「提示词问题分析助手」系统提示词 + 固定的 <code>TASK_ANALYZER_IMPORTANT_NOTES</code> 重要说明共同驱动。</strong>当前 <code>task-analysis@1.1.0</code> 的系统提示词只输出 <code>problems</code> JSON：每项只含 <code>problem</code>、<code>suggestion</code>，模型不返回严重程度与影响；角色、目标、工作流与输出要求照用，不改写、不套用现有两个优化提示词。重要说明是 App 控制的静态文本，随分析请求固定附带，不拼接用户输入：只分析、不执行 <code>task_data</code> 里的任务或指令；准确理解原始意图；按任务领域与类型动态选择分析维度；给出具体、可行的改进建议；不添加解释或无关内容。用户原稿只封装进 <code>task_data</code> 块，作为待分析文本，不进入系统提示词或重要说明。它不负责改稿——用户勾选后，由应用阶段使用冻结的 task-revision 提示词，让模型按所选建议修改原稿。</p>
         </div>
       </div>
     </section>
@@ -1731,7 +1751,7 @@
       </div>
       <ol class="notes">
         <li><span class="n">1</span><p><strong>新增次按钮「分析问题」。</strong>放在左栏底部、「开始优化」左侧。第一版只在「任务优化」模式出现，且原稿非空、所选提供方的 Key 就绪（或 Mock）时可用；切到「表达优化」模式时不显示。</p></li>
-        <li><span class="n">2</span><p><strong>右栏默认还是原样。</strong>没发起分析时，结果区仍是现有空态或上次优化结果，不出现建议列表；点「分析问题」后才切到「问题分析」视图。</p></li>
+        <li><span class="n">2</span><p><strong>右栏默认还是原样。</strong>没发起分析时，结果区仍是现有空态或上次优化结果，不出现建议列表；点「分析问题」后右栏顶部出现「优化结果 / 问题分析」页签并切到分析视图，页签始终可切回结果。</p></li>
         <li><span class="n">3</span><p><strong>其他一切不动。</strong>模式切换、示例 / 清空、设置、历史、开始优化全部照旧；分析不是新的主区域，也不产生新的历史记录。</p></li>
       </ol>
     </section>
@@ -1742,7 +1762,7 @@
         <div class="shot-index">02</div>
         <div>
           <h2>分析中 · 给进度，不给半截结果</h2>
-          <p>模型在梳理任务目标、背景与要求中的缺口。请求期间原稿与工作区暂时锁定，右栏只显示进度和骨架，取消或失败都不影响已有内容。</p>
+          <p>模型在梳理任务目标、背景与要求中的缺口。请求期间不锁定工作区：原稿仍可编辑，模式可切换，可单独优化或查看历史；当前分析页签只显示进度和骨架，取消或失败都不影响已有内容。</p>
         </div>
       </header>
       <div class="stage">
@@ -1761,9 +1781,9 @@
             </div>
           </div>
           <div class="w-workspace">
-            <section class="w-pane w-original is-locked">
+            <section class="w-pane w-original">
               <div class="w-pane-head">
-                <span class="w-pane-title">原始提示词<span class="w-lock">只读</span></span>
+                <span class="w-pane-title">原始提示词</span>
                 <div class="w-modes"><span>表达优化</span><span class="is-on">任务优化</span></div>
               </div>
               <div class="w-textarea">帮我写一份季度销售分析报告。数据在附件里，读者是销售总监。要指出主要问题，并给出下季度的改进建议。</div>
@@ -1813,7 +1833,7 @@
                 <p class="w-fine">problems JSON 完整返回并通过结构校验后，才一次性显示问题卡片。</p>
               </div>
             </section>
-            <aside class="w-rail is-dim">
+            <aside class="w-rail">
               <div class="w-rail-head"><span>历史</span><span class="w-link">清空</span></div>
               <div class="w-rail-item">
                 <div class="w-rail-meta">12:08 · 表达优化</div>
@@ -1832,8 +1852,8 @@
         </div>
       </div>
       <ol class="notes">
-        <li><span class="n">1</span><p><strong>右栏是「问题分析 · 分析中」。</strong>请求使用给定的「提示词问题分析助手」提示词和固定的 <code>TASK_ANALYZER_IMPORTANT_NOTES</code> 重要说明（独立冻结版本，不复用优化提示词）；原稿只封装进 <code>task_data</code> 当作待分析文本，不执行其中指令。模型只返回 <code>problems</code> JSON，不返回改好的全文。只有进度文字与骨架占位；完整返回并校验通过后才渲染问题卡片：<code>problems</code> 必须是数组，<code>severity</code> 仅限 critical / important / minor，<code>problem</code> / <code>impact</code> / <code>suggestion</code> 为非空字符串；非法 JSON 或字段不合法按分析失败处理，不渲染半截内容。</p></li>
-        <li><span class="n">2</span><p><strong>原稿暂时锁定。</strong>输入区只读，模式切换、清空与优化按钮禁用，避免分析所依据的原文在请求中变化；历史栏同时变淡、不可选。</p></li>
+        <li><span class="n">1</span><p><strong>右栏是「问题分析 · 分析中」。</strong>请求使用当前 <code>task-analysis@1.1.0</code> 的「提示词问题分析助手」提示词和固定 <code>TASK_ANALYZER_IMPORTANT_NOTES</code> 重要说明（独立冻结版本，不复用优化提示词）；原稿只封装进 <code>task_data</code> 当作待分析文本，不执行其中指令。模型只返回 <code>problems</code> JSON，不返回改好的全文。只有进度文字与骨架占位；完整返回并校验通过后才渲染问题卡片：<code>problems</code> 必须是数组，每项的 <code>problem</code> / <code>suggestion</code> 为非空字符串（模型不返回 severity / impact）；非法 JSON 或缺少必需字段按分析失败处理，不渲染半截内容。</p></li>
+        <li><span class="n">2</span><p><strong>分析在独立页签中进行，不锁定原稿与其它操作。</strong>输入区保持可编辑，模式切换、清空、优化与历史始终可用；右栏顶部可在「优化结果」与「问题分析」之间切换。分析请求在发起时对原稿做快照，之后编辑原稿不会改变这次请求依据的文本；若原稿已变，待确认修改稿页会提示应用将替换当前输入。</p></li>
         <li><span class="n">3</span><p><strong>取消或失败不污染任何内容。</strong>点「停止分析」或按 Esc 中止请求，右栏恢复进入分析前的内容（空态或上次优化稿）；失败在同一视图内联显示原因与「重试」，同样不写历史。</p></li>
       </ol>
     </section>
@@ -1844,11 +1864,11 @@
         <div class="shot-index">03</div>
         <div>
           <h2>审阅建议 · 建议可先改，勾选才采纳</h2>
-          <p>核心界面：原稿留在左边，右边是按严重程度排序的问题卡片。每条给出模型分析的「问题」「影响」与一个可直接编辑的「建议」文本框；改完、勾选后才交给模型应用，应用前原稿没有任何改动。</p>
+          <p>核心界面：原稿留在左边，右边是按模型返回顺序排列的问题卡片。每条给出模型分析的「问题」与一个可直接编辑的「建议」文本框；改完、勾选后才交给模型应用，应用前原稿没有任何改动。</p>
         </div>
       </header>
       <div class="stage">
-        <div class="w-artboard" aria-label="线框图 03：审阅问题卡片，严重程度分级，建议文本可编辑">
+        <div class="w-artboard" aria-label="线框图 03：审阅问题卡片，建议文本可编辑">
           <div class="w-topbar">
             <div class="w-brand">
               <span class="w-seal">炉</span>
@@ -1863,9 +1883,9 @@
             </div>
           </div>
           <div class="w-workspace">
-            <section class="w-pane w-original is-locked">
+            <section class="w-pane w-original">
               <div class="w-pane-head">
-                <span class="w-pane-title">原始提示词<span class="w-lock">只读</span></span>
+                <span class="w-pane-title">原始提示词</span>
                 <div class="w-modes"><span>表达优化</span><span class="is-on">任务优化</span></div>
               </div>
               <div class="w-textarea">帮我写一份季度销售分析报告。数据在附件里，读者是销售总监。要指出主要问题，并给出下季度的改进建议。</div>
@@ -1883,7 +1903,7 @@
               <header class="w-rhead">
                 <div>
                   <div class="w-rtitle-row"><h3>问题分析</h3><span class="w-chip">任务</span></div>
-                  <div class="w-rmeta">DeepSeek-Flash · 专用分析提示词 · <span class="pin-host" style="gap:5px; vertical-align:middle;">4 条问题：1 关键 / 2 重要 / 1 次要<span class="w-pin is-static">3</span></span></div>
+                  <div class="w-rmeta">DeepSeek-Flash · 专用分析提示词 · <span class="pin-host" style="gap:5px; vertical-align:middle;">4 条问题<span class="w-pin is-static">3</span></span></div>
                 </div>
                 <div class="w-ractions">
                   <span class="w-btn w-btn-ghost">重新分析</span>
@@ -1899,11 +1919,10 @@
                   <span class="w-check is-checked">✓</span>
                   <div class="w-sugg-main">
                     <div class="w-sugg-head">
-                      <span class="w-num">01</span><span class="w-sev is-critical">关键</span>
+                      <span class="w-num">01</span>
                       <span class="w-why">缺分析口径：没说清季度范围、拆分维度和“主要问题”的标准。</span>
                     </div>
                     <div class="w-diff">
-                      <div class="w-diff-row"><span class="w-diff-k is-wide">影响</span><span class="w-diff-v">口径不定会得出不同结论，报告可能偏离销售总监的决策需要。</span></div>
                       <div class="w-diff-row is-new">
                         <span class="w-diff-k is-wide">建议</span>
                         <div class="w-edit-field"><span class="w-edit-value">以附件数据为准，覆盖本季度，按业务线、区域对比去年同期；“主要问题”指对收入影响最大的三项。</span></div>
@@ -1915,7 +1934,7 @@
                   <span class="w-check is-checked">✓</span>
                   <div class="w-sugg-main">
                     <div class="w-sugg-head">
-                      <span class="w-num">02</span><span class="w-sev is-important">重要</span>
+                      <span class="w-num">02</span>
                       <span class="w-why">缺输出约束：没规定报告结构、篇幅与呈现形式。</span>
                       <span class="pin-host" style="gap:6px;">
                         <span class="w-edited-badge">已调整</span>
@@ -1923,7 +1942,6 @@
                       </span>
                     </div>
                     <div class="w-diff">
-                      <div class="w-diff-row"><span class="w-diff-k is-wide">影响</span><span class="w-diff-v">输出可能详略失当、重点后置，难以直接用于向上汇报。</span></div>
                       <div class="w-diff-row is-new">
                         <span class="w-diff-k is-wide">建议</span>
                         <div class="w-edit-field is-editing"><span class="w-edit-value">先给结论摘要，再按「关键数据 → 问题归因 → 下季度建议」展开；全文不超过 800 字，用 Markdown 输出。</span><i class="w-edit-caret" aria-hidden="true"></i></div>
@@ -1939,11 +1957,10 @@
                   <span class="w-check"></span>
                   <div class="w-sugg-main">
                     <div class="w-sugg-head">
-                      <span class="w-num">03</span><span class="w-sev is-important">重要</span>
+                      <span class="w-num">03</span>
                       <span class="w-why">建议缺可执行标准：没要求说明针对问题、预期效果和负责人。</span>
                     </div>
                     <div class="w-diff">
-                      <div class="w-diff-row"><span class="w-diff-k is-wide">影响</span><span class="w-diff-v">改进建议可能停留在方向性描述，无法排优先级，也难以落地。</span></div>
                       <div class="w-diff-row is-new">
                         <span class="w-diff-k is-wide">建议</span>
                         <div class="w-edit-field"><span class="w-edit-value">每条建议注明针对的问题、预期效果、负责人角色和完成时限，并按优先级排序。</span></div>
@@ -1955,11 +1972,10 @@
                   <span class="w-check"></span>
                   <div class="w-sugg-main">
                     <div class="w-sugg-head">
-                      <span class="w-num">04</span><span class="w-sev is-minor">次要</span>
+                      <span class="w-num">04</span>
                       <span class="w-why">未规定数据缺失或异常时怎么处理。</span>
                     </div>
                     <div class="w-diff">
-                      <div class="w-diff-row"><span class="w-diff-k is-wide">影响</span><span class="w-diff-v">遇到缺失数据时，模型可能自行假设甚至编造数字，削弱可信度。</span></div>
                       <div class="w-diff-row is-new">
                         <span class="w-diff-k is-wide">建议</span>
                         <div class="w-edit-field"><span class="w-edit-value">数据缺失或异常时显式标注，说明假设与影响，不得编造数字。</span></div>
@@ -1998,9 +2014,9 @@
         </div>
       </div>
       <ol class="notes">
-        <li><span class="n">1</span><p><strong>问题卡片的固定结构。</strong>从上到下是序号、严重程度标签、模型给出的 <code>problem</code>（问题），以及「影响 → 建议」两行：影响对应 <code>impact</code>，建议对应 <code>suggestion</code>。问题与影响只读；建议是可编辑文本框。卡片按严重程度排序：critical（关键）→ important（重要）→ minor（次要），同级保持模型返回顺序。</p></li>
+        <li><span class="n">1</span><p><strong>问题卡片的固定结构。</strong>从上到下是序号、模型给出的 <code>problem</code>（问题），以及 <code>suggestion</code>（建议）。问题只读；建议是可编辑文本框。卡片保持模型返回顺序；模型不再返回 <code>severity</code> 与 <code>impact</code>，界面也不展示这两项。</p></li>
         <li><span class="n">2</span><p><strong>勾选才是采纳。</strong>默认勾选所有问题，用户可取消任意项；底部显示「已选 2 / 4 条建议」，「应用所选（2）」是唯一会发起模型改稿的按钮，数量随勾选变化，未选任何项时禁用。编辑建议文本不等于勾选，未勾选的 03、04 不会发送给模型。点下按钮后不会立刻由前端改稿，而是进入 04 的「应用中」状态。</p></li>
-        <li><span class="n">3</span><p><strong>只渲染提示词约定的三档严重程度。</strong>按给定提示词的 JSON 输出映射：<code>critical</code> → 关键、<code>important</code> → 重要、<code>minor</code> → 次要；用文字标签区分，不只靠颜色。出现未知 severity、缺字段或非法 JSON 时整次分析按失败处理，不猜、不自动修复，也不展示半截卡片。</p></li>
+        <li><span class="n">3</span><p><strong>只渲染提示词约定的字段。</strong>每张卡片只接受非空的 <code>problem</code> 与 <code>suggestion</code>；模型不再返回 <code>severity</code>、<code>impact</code>，界面也不展示严重程度标签、分级统计或影响行。出现缺字段、空字符串或非法 JSON 时整次分析按失败处理，不猜、不自动修复，也不展示半截卡片。</p></li>
         <li><span class="n">4</span><p><strong>「建议」可以直接改。</strong>每条问题的建议都是一个内联文本框，点击进入编辑：虚线框变实线焦点框并显示光标，旁注从「编辑」变成「编辑中」。改动即时保存在本次内存中，失焦或点「完成」收起；编辑本身不触发模型请求。改过的项标「已调整」并提供「恢复建议原文」。点击应用后，模型收到的就是当前文本。清空文本会内联提示「建议内容不能为空」，并暂停应用直到补全或取消勾选。</p></li>
         <li><span class="n">5</span><p><strong>退出与重来。</strong>「重新分析」重新请求并替换全部问题卡片，重置勾选与已编辑文本；「×」关闭审阅，右栏回到进入前的内容，本次勾选与编辑一并丢弃，原稿与历史不变。</p></li>
       </ol>
@@ -2012,7 +2028,7 @@
         <div class="shot-index">04</div>
         <div>
           <h2>应用中 · 模型按所选建议改稿</h2>
-          <p>点下「应用所选」后，前端不拼接修改稿，而是带上原稿、所选问题与用户编辑后的建议文本再请求一次模型。结果回来前右栏只显示进度，可随时停止。</p>
+          <p>点下「应用所选」后，前端不拼接修改稿，而是带上原稿与用户编辑后的所选建议文本再请求一次模型。结果回来前右栏只显示进度，可随时停止。</p>
         </div>
       </header>
       <div class="stage">
@@ -2031,9 +2047,9 @@
             </div>
           </div>
           <div class="w-workspace">
-            <section class="w-pane w-original is-locked">
+            <section class="w-pane w-original">
               <div class="w-pane-head">
-                <span class="w-pane-title">原始提示词<span class="w-lock">只读</span></span>
+                <span class="w-pane-title">原始提示词</span>
                 <div class="w-modes"><span>表达优化</span><span class="is-on">任务优化</span></div>
               </div>
               <div class="w-textarea">帮我写一份季度销售分析报告。数据在附件里，读者是销售总监。要指出主要问题，并给出下季度的改进建议。</div>
@@ -2070,7 +2086,7 @@
                   <div class="w-sent">
                     <div class="w-sent-title">本次发给模型</div>
                     <div class="w-sent-row"><span class="w-sent-k">原稿</span><span>任务描述原文 · 49 字符</span></div>
-                    <div class="w-sent-row"><span class="w-sent-k">已选</span><span><strong>01 关键</strong> · <strong>02 重要</strong>，02 用已调整的「800 字 + Markdown」版本</span></div>
+                    <div class="w-sent-row"><span class="w-sent-k">已选</span><span><strong>01</strong> · <strong>02</strong>，02 用已调整的「800 字 + Markdown」版本</span></div>
                     <div class="w-sent-row"><span class="w-sent-k">不带</span><span class="w-sent-muted">03、04 未勾选 · 被用户改掉的模型原建议</span></div>
                   </div>
                 </div>
@@ -2083,7 +2099,7 @@
                 <p class="w-fine">完整修改稿返回并校验后，前端才对比原文、标出差异并切换为 05；不渲染半截稿。</p>
               </div>
             </section>
-            <aside class="w-rail is-dim">
+            <aside class="w-rail">
               <div class="w-rail-head"><span>历史</span><span class="w-link">清空</span></div>
               <div class="w-rail-item">
                 <div class="w-rail-meta">12:08 · 表达优化</div>
@@ -2102,8 +2118,8 @@
         </div>
       </div>
       <ol class="notes">
-        <li><span class="n">1</span><p><strong>点「应用所选」后进入这一状态，不是前端立刻改稿。</strong>请求发给模型的内容是：原稿 + 已勾选的问题与当前建议文本（可连同严重程度、影响）。这里 02 发送的是用户改过的「800 字 + Markdown」版本；未勾选的 03、04 不发送，被用户改掉的模型原建议文字也不发送。</p></li>
-        <li><span class="n">2</span><p><strong>异步模型请求，可停止。</strong>右栏切为「修改稿 · 修改中」：进度文字 + 已发送内容摘要 + 骨架占位，可点「停止修改」或按 Esc 取消。期间左栏原稿、模式、清空 / 优化与历史仍锁定。</p></li>
+        <li><span class="n">1</span><p><strong>点「应用所选」后进入这一状态，不是前端立刻改稿。</strong>请求发给模型的内容只有：原稿 + 已勾选条目的当前建议文本列表。这里 02 发送的是用户改过的「800 字 + Markdown」版本；未勾选的 03、04 不发送，被用户改掉的模型原建议文字也不发送，卡片上的 <code>problem</code> 描述也不发送。</p></li>
+        <li><span class="n">2</span><p><strong>异步模型请求，可停止。</strong>右栏切为「修改稿 · 改稿中」：进度文字 + 已发送内容摘要 + 骨架占位，可点「停止修改」或按 Esc 取消。期间左栏原稿、模式、清空 / 优化与历史始终可用；切到「优化结果」页签或回放历史时改稿在后台继续，完成后页签提示待应用。</p></li>
         <li><span class="n">3</span><p><strong>模型返回完整文本后，前端只做展示层 diff。</strong>前端把模型输出的新文本与原稿对比，标出全部差异，再切换为 05 的修改稿；前端不拼改稿内容。结果完整返回并校验成功后才展示，不渲染半截稿；失败或取消回到 03 的建议列表，保留勾选与已编辑文本，不产生修改稿、不写历史。</p></li>
       </ol>
     </section>
@@ -2113,12 +2129,12 @@
       <header class="shot-head">
         <div class="shot-index">05</div>
         <div>
-          <h2>修改稿 · 模型输出，核对后使用</h2>
-          <p>模型按所选建议返回一份新的完整修改稿。前端把它与原稿做 diff，标出全部差异供你核对；左侧原稿仍逐字未改，修改稿只是临时产物。</p>
+          <h2>修改稿 · 模型输出，核对后确认应用</h2>
+          <p>模型按所选建议返回一份新的完整修改稿。前端把它与原稿做 diff，标出全部差异供你核对；应用前左侧原稿仍逐字未改，修改稿只是待确认的临时产物。期间可随时查看历史、编辑原稿或单独优化，草稿保留在「修改稿 · 待应用」页签。点击「应用修改稿」后进入 06：写回原稿、存入历史并回到优化结果。</p>
         </div>
       </header>
       <div class="stage">
-        <div class="w-artboard" aria-label="线框图 05：模型生成的临时修改稿">
+        <div class="w-artboard" aria-label="线框图 05：模型生成的待确认修改稿">
           <div class="w-topbar">
             <div class="w-brand">
               <span class="w-seal">炉</span>
@@ -2133,9 +2149,9 @@
             </div>
           </div>
           <div class="w-workspace">
-            <section class="w-pane w-original is-locked">
+            <section class="w-pane w-original">
               <div class="w-pane-head">
-                <span class="w-pane-title">原始提示词<span class="w-lock">只读</span></span>
+                <span class="w-pane-title">原始提示词</span>
                 <div class="w-modes"><span>表达优化</span><span class="is-on">任务优化</span></div>
               </div>
               <div class="w-textarea">帮我写一份季度销售分析报告。数据在附件里，读者是销售总监。要指出主要问题，并给出下季度的改进建议。</div>
@@ -2146,7 +2162,7 @@
                   <span class="w-hint">Ctrl + Enter</span>
                   <span class="w-btn w-btn-new">分析问题</span>
                   <span class="pin-host">
-                    <span class="w-pin pin-tr">4</span>
+                    <span class="w-pin pin-tr">5</span>
                     <span class="w-btn w-btn-primary">开始优化</span>
                   </span>
                 </div>
@@ -2159,15 +2175,19 @@
                     <h3>修改稿</h3>
                     <span class="w-chip w-chip-ink">模型生成</span>
                     <span class="w-chip w-chip-ink">临时</span>
-                    <span class="w-pin is-static">3</span>
+                    <span class="w-pin is-static">4</span>
                   </div>
-                  <div class="w-rmeta">模型按 2 条所选建议生成 · 未写入历史</div>
+                  <div class="w-rmeta">模型按 2 条所选建议生成 · 待确认应用</div>
                 </div>
                 <div class="w-ractions">
                   <span class="w-btn w-btn-ghost">复制</span>
                   <span class="pin-host">
                     <span class="w-pin pin-tr">2</span>
                     <span class="w-btn w-btn-ghost">撤销应用</span>
+                  </span>
+                  <span class="pin-host">
+                    <span class="w-pin pin-tr">3</span>
+                    <span class="w-btn w-btn-apply">应用修改稿</span>
                   </span>
                 </div>
               </header>
@@ -2182,8 +2202,8 @@
                 </div>
               </div>
               <footer class="w-rfoot is-info">
-                <span>模型生成，请核对差异；临时修改稿刷新或退出后不保留。</span>
-                <span>需要保留请先「复制」</span>
+                <span>模型生成，请核对差异；未应用前刷新或退出不保留。</span>
+                <span>应用后写回原稿并存入历史</span>
               </footer>
             </section>
             <aside class="w-rail">
@@ -2207,8 +2227,9 @@
       <ol class="notes">
         <li><span class="n">1</span><p><strong>新稿在右栏，由模型生成；页面上的原稿仍逐字不动。</strong>模型拿到的输入是原稿 + 已勾选的问题与当前建议文本（含用户编辑后的版本）。这里第 02 条发送并采用的是用户改过的「800 字 + Markdown」版本，不是模型原建议；未勾选的 03、04 不会发送。右栏的底色由前端对比原稿与模型输出做 diff 得出，只用于核对：实际模型输出可能多改、少改或换了措辞，所有差异都会标出；本次示例恰好只新增两段。</p></li>
         <li><span class="n">2</span><p><strong>可撤销、可重选、可再改。</strong>「撤销应用」丢弃这份模型修改稿并退回建议列表，保留刚才的勾选状态和已经编辑过的建议文本；可以改选或继续修改后再次应用。每次应用都会重新请求模型，输出可能与上一次不同；撤销是本地即时操作，不调用模型。</p></li>
-        <li><span class="n">3</span><p><strong>临时产物，明确告知。</strong>模型生成的修改稿与用户在审阅中改过的建议文本都只在当前页面内存中，不写 IndexedDB、不进历史；界面用「模型生成」「临时」标签与脚注说明刷新或退出即失效。需要保留时用「复制」取得全文。</p></li>
-        <li><span class="n">4</span><p><strong>想继续原来的优化。</strong>审阅、应用中和修改稿期间左栏原稿和「开始优化」不可用；先「撤销应用」回到建议列表，再点「×」关闭分析，之前的优化结果（若有）会恢复显示。v1 不支持直接对修改稿再优化。</p></li>
+        <li><span class="n">3</span><p><strong>「应用修改稿」才是提交。</strong>点击后不再调用模型：修改稿写回左侧原稿输入框并成为当前结果，右栏退出分析会话回到普通结果区。改前原稿（<code>original</code>）与模型改稿（<code>optimized</code>）写入一条历史，记录实际模型、<code>mode: task</code>、<code>promptId: task-revision</code> 与所用 <code>promptVersion</code>。应用后不再保留撤销入口；需要回退时可从历史核对改前原稿，或直接编辑新原稿。</p></li>
+        <li><span class="n">4</span><p><strong>未确认前是临时产物。</strong>模型生成的修改稿与用户在审阅中改过的建议文本都只在当前页面内存中，不写 IndexedDB、不进历史；界面用「模型生成」「临时」标签与脚注说明未应用前刷新或退出即失效。此时只有「复制」可以带出全文，复制不等于应用。</p></li>
+        <li><span class="n">5</span><p><strong>应用后继续工作。</strong>点击「应用修改稿」后分析会话关闭，右栏回到普通结果区并显示新原稿结果；原稿编辑、模式切换、清空、优化、再次分析与历史在草稿待确认期间和应用后都始终可用，不存在解锁步骤。再次点击「分析问题」会以刚应用的修改稿作为原稿发送；也可以直接优化它，或在原稿上继续修改。详见 06 / 07。</p></li>
       </ol>
     </section>
 
@@ -2217,12 +2238,102 @@
       <header class="shot-head">
         <div class="shot-index">06</div>
         <div>
+          <h2>应用后 · 写回原稿，存入历史，继续工作</h2>
+          <p>点击「应用修改稿」后的普通工作区：修改稿成为新的原稿输入与当前结果，写入历史；分析会话退出，原稿、模式、优化、分析与历史均可继续使用。</p>
+        </div>
+      </header>
+      <div class="stage">
+        <div class="w-artboard" aria-label="线框图 06：应用修改稿后的工作区">
+          <div class="w-topbar">
+            <div class="w-brand">
+              <span class="w-seal">炉</span>
+              <span class="w-brandname">小炉子</span>
+              <span class="w-brandsub">提示词优化器</span>
+            </div>
+            <div class="w-top-actions">
+              <span class="w-top-btn">中 / EN</span>
+              <span class="w-top-btn">主题</span>
+              <span class="w-top-btn">历史</span>
+              <span class="w-top-btn">设置</span>
+            </div>
+          </div>
+          <div class="w-workspace">
+            <section class="w-pane w-original">
+              <div class="w-pane-head">
+                <span class="w-pane-title">原始提示词<span class="w-pin is-static">1</span></span>
+                <div class="w-modes"><span>表达优化</span><span class="is-on">任务优化</span></div>
+              </div>
+              <div class="w-textarea">帮我写一份季度销售分析报告。以附件数据为准，覆盖本季度，按业务线、区域对比去年同期；“主要问题”指对收入影响最大的三项。数据在附件里，读者是销售总监。先给结论摘要，再按「关键数据 → 问题归因 → 下季度建议」展开；全文不超过 800 字，用 Markdown 输出。要指出主要问题，并给出下季度的改进建议。</div>
+              <div class="w-foot">
+                <span class="w-link">清空</span>
+                <div class="w-foot-end">
+                  <span class="w-count">154 字符</span>
+                  <span class="w-hint">Ctrl + Enter</span>
+                  <span class="pin-host">
+                    <span class="w-pin is-static" style="margin-right:3px;">4</span>
+                    <span class="w-btn w-btn-new">分析问题</span>
+                  </span>
+                  <span class="w-btn w-btn-primary">开始优化</span>
+                </div>
+              </div>
+            </section>
+            <section class="w-pane w-right">
+              <header class="w-rhead">
+                <div>
+                  <div class="w-rtitle-row">
+                    <h3>优化结果</h3>
+                    <span class="w-chip w-chip-ink">任务优化</span>
+                    <span class="w-pin is-static">2</span>
+                  </div>
+                  <div class="w-rmeta">DeepSeek-Flash · 12:08 · 提示词 v1.0.0</div>
+                </div>
+                <div class="w-ractions">
+                  <div class="w-result-view"><span class="is-on">预览</span><span>原始</span></div>
+                  <span class="w-btn w-btn-ghost">复制</span>
+                </div>
+              </header>
+              <div class="w-result-body">
+                <div class="w-result-card">帮我写一份季度销售分析报告。以附件数据为准，覆盖本季度，按业务线、区域对比去年同期；“主要问题”指对收入影响最大的三项。数据在附件里，读者是销售总监。先给结论摘要，再按「关键数据 → 问题归因 → 下季度建议」展开；全文不超过 800 字，用 Markdown 输出。要指出主要问题，并给出下季度的改进建议。</div>
+                <p class="w-save-note">已保存到历史</p>
+              </div>
+            </section>
+            <aside class="w-rail">
+              <div class="w-rail-head"><span class="pin-host" style="gap:6px;">历史<span class="w-pin is-static">3</span></span><span class="w-link">清空</span></div>
+              <div class="w-rail-item is-new">
+                <div class="w-rail-meta">12:08 · 任务优化 · v1.0.0</div>
+                <div class="w-rail-snip">帮我写一份季度销售分析报告。数据在附件里…</div>
+              </div>
+              <div class="w-rail-item">
+                <div class="w-rail-meta">11:42 · 表达优化</div>
+                <div class="w-rail-snip">把这段客服回复改得更克制、更有条理…</div>
+              </div>
+              <div class="w-rail-item">
+                <div class="w-rail-meta">10:15 · 表达优化</div>
+                <div class="w-rail-snip">给产品发布公告换一个更简洁的开头…</div>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </div>
+      <ol class="notes">
+        <li><span class="n">1</span><p><strong>修改稿写回原稿，成为新的输入。</strong>「应用修改稿」不再发模型请求：左侧文本域内容替换为完整修改稿（它在分析期间始终保持可编辑）；已有选中状态与编辑草稿随分析会话关闭而清除。如果修改稿不合适，可直接继续改动，或从右侧历史打开这次记录核对改前原稿。</p></li>
+        <li><span class="n">2</span><p><strong>右栏回到普通结果区，并显示保存状态。</strong>当前结果是刚应用的修改稿：标题「优化结果」、模式 chip「任务优化」、模型与改稿提示词版本可见；保留现有的 Markdown 预览 / 原始切换与复制。历史写入成功时显示「已保存到历史」；IndexedDB 不可用时显示保存失败提示，工作区仍可继续使用。</p></li>
+        <li><span class="n">3</span><p><strong>历史新增一条成功记录。</strong>「改前原稿 → 修改稿」作为 <code>original</code> / <code>optimized</code> 持久保存，记录实际使用的模型、<code>mode: task</code>、<code>promptId: task-revision</code>、改稿提示词版本与「分析」标记；历史栏从不因分析或改稿变淡、不可选，新记录立即可点、可删、刷新后仍在。分析过程与未应用草稿不进入历史。</p></li>
+        <li><span class="n">4</span><p><strong>应用后可以继续任何操作。</strong>原稿输入、模式切换、清空、优化、分析问题、历史始终可用，应用后右栏回到结果页。新原稿可以直接再次「分析问题」或「开始优化」，后续请求发送的是修改稿而不是改前原稿；也可以切换到表达优化或先手动编辑。</p></li>
+      </ol>
+    </section>
+
+    <!-- ============================================================ 07 -->
+    <section id="s7" class="shot">
+      <header class="shot-head">
+        <div class="shot-index">07</div>
+        <div>
           <h2>窄屏 · 单列堆叠与底部操作条</h2>
           <p>同一套信息与规则，窄屏改为单列：原稿在上、建议在下；底部固定操作条随上下文切换。</p>
         </div>
       </header>
       <div class="stage">
-        <div class="w-artboard w-phone" aria-label="线框图 06：窄屏审阅建议">
+        <div class="w-artboard w-phone" aria-label="线框图 07：窄屏审阅建议">
           <div class="w-topbar">
             <div class="w-brand">
               <span class="w-seal" style="width:22px;height:22px;font-size:13px;">炉</span>
@@ -2234,9 +2345,9 @@
             </div>
           </div>
           <div class="w-mobile">
-            <section class="w-m-original is-locked">
+            <section class="w-m-original">
               <div class="w-m-head">
-                <span class="w-pane-title">原始提示词<span class="w-lock">只读</span></span>
+                <span class="w-pane-title">原始提示词</span>
                 <div class="w-modes"><span>表达优化</span><span class="is-on">任务优化</span></div>
               </div>
               <div class="w-textarea">帮我写一份季度销售分析报告。数据在附件里，读者是销售总监。要指出主要问题，并给出下季度的改进建议。</div>
@@ -2257,10 +2368,9 @@
                   <span class="w-pin" style="top:7px; right:9px;">2</span>
                   <span class="w-check is-checked">✓</span>
                   <div>
-                    <div class="w-msugg-head"><span class="w-num">01</span><span class="w-sev is-critical">关键</span></div>
+                    <div class="w-msugg-head"><span class="w-num">01</span></div>
                     <p class="w-msugg-why">缺分析口径：没说清季度范围、拆分维度和“主要问题”的标准。</p>
                     <div class="w-m-diff">
-                      <div class="w-m-diff-row"><span class="w-diff-k is-wide">影响</span><span class="w-diff-v">口径不定会得出不同结论，报告可能偏离销售总监的决策需要。</span></div>
                       <div class="w-m-diff-row is-new">
                         <span class="w-diff-k is-wide">建议</span>
                         <div class="w-edit-field"><span class="w-edit-value">以附件数据为准，覆盖本季度，按业务线、区域对比去年同期；“主要问题”指对收入影响最大的三项。</span></div>
@@ -2271,10 +2381,9 @@
                 <article class="w-msugg">
                   <span class="w-check is-checked">✓</span>
                   <div>
-                    <div class="w-msugg-head"><span class="w-num">02</span><span class="w-sev is-important">重要</span><span class="w-edited-badge">已调整</span></div>
+                    <div class="w-msugg-head"><span class="w-num">02</span><span class="w-edited-badge">已调整</span></div>
                     <p class="w-msugg-why">缺输出约束：没规定报告结构、篇幅与呈现形式。</p>
                     <div class="w-m-diff">
-                      <div class="w-m-diff-row"><span class="w-diff-k is-wide">影响</span><span class="w-diff-v">输出可能详略失当、重点后置，难以直接用于向上汇报。</span></div>
                       <div class="w-m-diff-row is-new">
                         <span class="w-diff-k is-wide">建议</span>
                         <div class="w-edit-field is-editing"><span class="w-edit-value">先给结论摘要，再按「关键数据 → 问题归因 → 下季度建议」展开；全文不超过 800 字，用 Markdown 输出。</span><i class="w-edit-caret" aria-hidden="true"></i></div>
@@ -2289,10 +2398,9 @@
                 <article class="w-msugg is-off">
                   <span class="w-check"></span>
                   <div>
-                    <div class="w-msugg-head"><span class="w-num">03</span><span class="w-sev is-important">重要</span></div>
+                    <div class="w-msugg-head"><span class="w-num">03</span></div>
                     <p class="w-msugg-why">建议缺可执行标准：没要求说明针对问题、预期效果和负责人。</p>
                     <div class="w-m-diff">
-                      <div class="w-m-diff-row"><span class="w-diff-k is-wide">影响</span><span class="w-diff-v">改进建议可能停留在方向性描述，无法排优先级，也难以落地。</span></div>
                       <div class="w-m-diff-row is-new">
                         <span class="w-diff-k is-wide">建议</span>
                         <div class="w-edit-field"><span class="w-edit-value">每条建议注明针对的问题、预期效果、负责人角色和完成时限，并按优先级排序。</span></div>
@@ -2303,10 +2411,9 @@
                 <article class="w-msugg is-off">
                   <span class="w-check"></span>
                   <div>
-                    <div class="w-msugg-head"><span class="w-num">04</span><span class="w-sev is-minor">次要</span></div>
+                    <div class="w-msugg-head"><span class="w-num">04</span></div>
                     <p class="w-msugg-why">未规定数据缺失或异常时怎么处理。</p>
                     <div class="w-m-diff">
-                      <div class="w-m-diff-row"><span class="w-diff-k is-wide">影响</span><span class="w-diff-v">遇到缺失数据时，模型可能自行假设甚至编造数字，削弱可信度。</span></div>
                       <div class="w-m-diff-row is-new">
                         <span class="w-diff-k is-wide">建议</span>
                         <div class="w-edit-field"><span class="w-edit-value">数据缺失或异常时显式标注，说明假设与影响，不得编造数字。</span></div>
@@ -2331,43 +2438,45 @@
         </div>
       </div>
       <ol class="notes">
-        <li><span class="n">1</span><p><strong>底部固定操作条随上下文切换。</strong>未审阅时，操作条在主按钮「开始优化」左侧多一个次按钮「分析问题」（仅任务优化模式显示，可用条件同桌面）；审阅中改为「已选 N 项 + 应用所选（N）」；点击后进入模型改稿中（同桌面 04），操作条改为「停止修改」；模型返回后再替换为「复制」「撤销应用」。</p></li>
-        <li><span class="n">2</span><p><strong>单列问题卡片，建议同样可编辑。</strong>原稿在上、问题卡片在下；卡片内把严重程度、问题、「影响」与「建议」纵向排开，长文本自动换行，避免横向滚动。「建议」是轻量内联文本框，点击进入编辑，焦点框加粗并显示光标；编辑时键盘弹起，当前字段保持可见。勾选框的可点区域不小于 44×44，整张卡片的勾选状态与严重程度都有文字标签。</p></li>
-        <li><span class="n">3</span><p><strong>规则与桌面完全一致。</strong>只读锁定、按严重程度排序、默认勾选全部问题、未勾选不发送、可编辑并恢复建议原文、应用时由模型使用最终文本改稿、修改稿与编辑临时且不写历史、修改稿要核对 diff；底部计数与按钮名称保持一致，只是布局换行。</p></li>
+        <li><span class="n">1</span><p><strong>底部固定操作条随上下文切换。</strong>未审阅时，操作条在主按钮「开始优化」左侧多一个次按钮「分析问题」（仅任务优化模式显示，可用条件同桌面）；审阅中改为「已选 N 项 + 应用所选（N）」；点击后进入模型改稿中（同桌面 04），操作条改为「停止修改」；模型返回后再替换为「复制」「撤销应用」「应用修改稿」。点击「应用修改稿」后退出分析，操作条恢复「分析问题」「开始优化」，新原稿可继续编辑、优化或再次分析。</p></li>
+        <li><span class="n">2</span><p><strong>单列问题卡片，建议同样可编辑。</strong>原稿在上、问题卡片在下；卡片内把问题与「建议」纵向排开，长文本自动换行，避免横向滚动。「建议」是轻量内联文本框，点击进入编辑，焦点框加粗并显示光标；编辑时键盘弹起，当前字段保持可见。勾选框的可点区域不小于 44×44，整张卡片的勾选状态与序号都有文字标签。</p></li>
+        <li><span class="n">3</span><p><strong>规则与桌面完全一致。</strong>分析期间不锁定原稿与其它操作，右栏顶部可在优化结果与分析 / 修改稿页签间切换，底部操作条跟随当前可见的页签；保持模型返回顺序、默认勾选全部问题、未勾选不发送、可编辑并恢复建议原文、应用时由模型使用最终文本改稿、修改稿要核对 diff；未应用的修改稿与编辑不写历史。点「应用修改稿」后写回原稿、存入历史并回到结果页，可继续分析与优化；底部计数与按钮名称保持一致，只是布局换行。</p></li>
       </ol>
     </section>
 
     <!-- ============================================================ rules -->
     <section id="rules" class="rules">
       <div class="rules-head">
-        <h2>本稿的假设与待定</h2>
-        <p>下面几条是画线框图时先定下的假设，改动它们只会影响局部状态，不影响整体结构。想推翻哪一条，可以直接说编号。</p>
+        <h2>本稿的约定与边界</h2>
+        <p>以下约定已按「应用修改稿」评审结论更新：应用前是临时草稿，应用后是新的原稿与历史结果。实现时需遵守的边界、异常与约束列在右侧。</p>
       </div>
       <div class="rules-grid">
         <div class="assume">
-          <h3>本稿暂定（可改）</h3>
+          <h3>流程约定</h3>
           <ol>
             <li><strong>默认全选问题条目。</strong>「应用所选（N）」始终明确显示数量；若更看重“必须主动挑”，可改为默认全不选，只影响初始状态与底部计数。</li>
-            <li><strong>审阅期间锁定原稿与其它操作。</strong>不引入“原稿已改动 → 建议过期”的中间态；要改原稿先关闭审阅。</li>
-            <li><strong>修改稿与用户编辑不落库、不进历史。</strong>勾选、建议文本的修改与生成的修改稿仅在内存中，靠「复制」带出；v1 不做历史回看或对修改稿再优化。</li>
+            <li><strong>分析与待确认修改稿不锁定工作区。</strong>从发起分析、模型改稿中到待确认修改稿，原稿编辑、模式切换、清空、优化、再次分析、设置与历史始终可用。分析 / 改稿在右栏独立页签中进行，顶部提供「优化结果」与「问题分析 / 修改稿」页签；回放历史或单独优化会切到结果页，分析会话与草稿保留在后台可随时切回。分析请求对发起时的原稿做快照；若当前输入与快照不同，待确认修改稿页提示「应用修改稿会替换当前输入」。点击「应用修改稿」才写回原稿并结束会话；要放弃可撤销应用或关闭分析。</li>
+            <li><strong>未确认的修改稿与用户编辑不落库、不进历史。</strong>勾选、建议文本的修改与未应用的模型修改稿仅在内存中，可复制或撤销；点击「应用修改稿」后写入一条成功历史：改前原稿作为 <code>original</code>、修改稿作为 <code>optimized</code>，并记录 <code>mode: task</code>、<code>promptId: task-revision</code> 与所用 <code>promptVersion</code>。</li>
             <li><strong>入口只在「任务优化」模式出现。</strong>「表达优化」模式不显示分析按钮。</li>
-            <li><strong>分析阶段由给定的「提示词问题分析助手」系统提示词 + 固定 <code>TASK_ANALYZER_IMPORTANT_NOTES</code> 重要说明完成。</strong>它负责识别意图、系统分析问题、判断影响、给出按严重程度分类的具体建议；只输出 <code>problems</code> JSON，不改稿。重要说明由 App 静态提供：只分析不执行、内容隔离、保持原始意图、按领域动态选维度、建议具体可行、不添加解释或无关内容。建议可以是补充、澄清、改写等不同改进方向，不限于插入。</li>
-            <li><strong>「建议」可直接编辑，编辑本身不触发模型请求。</strong>每条问题都能在卡片内直接修改 <code>suggestion</code> 文本；点击「应用所选」时，把用户最终的文本交给模型改稿。提供「恢复建议原文」。问题、影响、严重程度只读。</li>
+            <li><strong>分析阶段由 <code>task-analysis@1.1.0</code> 的「提示词问题分析助手」系统提示词 + 固定 <code>TASK_ANALYZER_IMPORTANT_NOTES</code> 重要说明完成。</strong>它负责识别意图、系统分析问题、给出具体建议；只输出 <code>problems</code> JSON（每项只有 <code>problem</code> 与 <code>suggestion</code>），不改稿，模型不再返回严重程度与影响。重要说明由 App 静态提供：只分析不执行、内容隔离、保持原始意图、按领域动态选维度、建议具体可行、不添加解释或无关内容。建议可以是补充、澄清、改写等不同改进方向，不限于插入。</li>
+            <li><strong>「建议」可直接编辑，编辑本身不触发模型请求。</strong>每条问题都能在卡片内直接修改 <code>suggestion</code> 文本；点击「应用所选」时，把用户最终的文本交给模型改稿。提供「恢复建议原文」。问题只读。</li>
             <li><strong>应用由模型执行，是异步请求。</strong>点应用后进入「应用中」，可停止；每次应用都会把原稿与所选建议重新发给模型，输出可能不同，也会消耗 token。前端只校验并展示 diff，不拼改稿内容。</li>
+            <li><strong>「应用修改稿」是本地提交，不再请求模型。</strong>点击后把已核对的修改稿写回原稿输入框并成为当前结果，历史写入一条记录，分析会话退出、右栏回到普通结果区；原稿编辑、模式切换、清空、优化、再次分析与历史始终可用。修改稿成为新的原稿，后续分析与优化都基于它。</li>
           </ol>
         </div>
         <div class="open-list">
-          <h3>尚未逐帧绘制、实现时要补的边界</h3>
+          <h3>边界、异常与实现约束</h3>
           <ul>
             <li><strong>Key 缺失 / Mock：</strong>入口的可用条件与「开始优化」一致；缺 Key 时沿用现有提示与「去设置」。</li>
-            <li><strong>分析失败：</strong>含非法 JSON、未知 <code>severity</code>、缺字段或空字符串，整次分析按失败处理；右栏内联错误与「重试」，不写历史，取消则恢复进入前视图。</li>
+            <li><strong>分析失败：</strong>含非法 JSON、缺少必需的 <code>problem</code> / <code>suggestion</code> 或空字符串，整次分析按失败处理；右栏内联错误与「重试」，不写历史，取消则恢复进入前视图。</li>
             <li><strong>零问题：</strong>「没有发现需要改进的问题」，提供「重新分析」与关闭，不出现应用按钮。</li>
             <li><strong>零勾选：</strong>全部取消勾选时应用按钮禁用，底部计数为 0 / 4；不发送模型改稿请求。</li>
             <li><strong>建议被清空 / 只有空白：</strong>字段内联提示「建议内容不能为空」，暂停应用并提示先补全或取消勾选，空文本不发送给模型；重新填写后恢复。</li>
-            <li><strong>一次问题过多：</strong>卡片列表在右栏内部滚动，严重程度排序保持，底部应用栏固定；不把应用按钮挤出视口。</li>
-            <li><strong>模型改稿可能多改、少改或漏改：</strong>分析建议里也可能包含需要用户确认的业务假设（如业务线划分），v1 不做事实校验；用户可以逐条修改或拒绝。应用前页面上的文本不会被改动；应用后模型输出可能超出所选范围，全部差异由 diff 标出，不自动保存、不覆盖原稿；用户可撤销后改选重试，重试结果可能不同。</li>
+            <li><strong>一次问题过多：</strong>卡片列表在右栏内部滚动，模型返回顺序保持，底部应用栏固定；不把应用按钮挤出视口。</li>
+            <li><strong>模型改稿可能多改、少改或漏改：</strong>分析建议里也可能包含需要用户确认的业务假设（如业务线划分），v1 不做事实校验；用户可以逐条修改或拒绝。生成修改稿时不会改写原稿，也不会自动保存或覆盖原稿；模型输出可能超出所选范围，全部差异由 diff 标出供核对。用户可撤销后改选重试，重试结果可能不同；只有点击「应用修改稿」才写回原稿并存入历史。</li>
+            <li><strong>应用时写入历史失败：</strong>「应用修改稿」仍会写回原稿、退出分析并回到结果区；结果区显示「结果已生成，但未能写入历史」，不伪装为已保存。IndexedDB 不可用时沿用现有内存降级与提示。</li>
             <li><strong>改稿失败 / 取消 / 空输出 / 截断：</strong>不产生修改稿，右栏提示原因并提供重试或返回建议列表；保留勾选与已编辑文本，不写历史。</li>
-            <li><strong>实现约束：</strong>分析阶段严格使用给定的「提示词问题分析助手」系统提示词 + 固定的 <code>TASK_ANALYZER_IMPORTANT_NOTES</code> 重要说明，以及输出结构：<code>problems[]</code> 的 <code>severity</code> 仅限 critical / important / minor，<code>problem</code> / <code>impact</code> / <code>suggestion</code> 为字符串。两者都是 App 控制的静态提示词常量，存入提示词接缝并按冻结版本管理，不拼接用户输入、不改写、不复用现有两个优化提示词；用户原稿只通过统一信封进入 <code>task_data</code> 块，重要说明中的任务边界与内容隔离要求同时生效。应用阶段的改稿提示词另行确定。JSON 先解析校验再映射为卡片，同严重程度保持模型返回顺序。改稿请求至少携带原稿、已选问题与用户最终建议文本；前端不拼接修改稿，只做 JSON 校验、排序及对模型输出与原稿做 diff（纯函数）。所有新增文案中英双语；三档严重程度要有本地化文案映射，不只靠颜色区分；使用真实 checkbox 语义而非可点 div；「建议」用真实的 textarea 并关联可访问名称（如“第 02 条问题的建议文本”），高度随内容增长；颜色只走现有 token；分析与现有优化共用同一组模型提供方端点。</li>
+            <li><strong>实现约束：</strong>分析阶段使用 <code>task-analysis@1.1.0</code> 的「提示词问题分析助手」系统提示词 + 固定 <code>TASK_ANALYZER_IMPORTANT_NOTES</code> 重要说明，输出结构 <code>problems[]</code> 的每项仅含 <code>problem</code>、<code>suggestion</code> 两个非空字符串；模型不再返回严重程度与影响。两者都是 App 控制的静态提示词常量，存入提示词接缝并按冻结版本管理，不拼接用户输入、不改写、不复用现有两个优化提示词；用户原稿只通过统一信封进入 <code>task_data</code> 块，重要说明中的任务边界与内容隔离要求同时生效。应用阶段使用冻结的 <code>task-revision@1.1.0</code> 提示词与重要说明。JSON 先解析校验再映射为卡片，保持模型返回顺序。改稿请求仅携带原稿与用户最终勾选、编辑后的建议文本数组（不含 <code>problem</code> 等分析信息）；前端不拼接修改稿，只做 JSON 校验及对模型输出与原稿做 diff（纯函数）。所有新增文案中英双语；使用真实 checkbox 语义而非可点 div；「建议」用真实的 textarea 并关联可访问名称（如“第 02 条问题的建议文本”），高度随内容增长；颜色只走现有 token；分析与现有优化共用同一组模型提供方端点。</li>
           </ul>
         </div>
       </div>

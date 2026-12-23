@@ -12,6 +12,10 @@ interface HighlightedSource {
   lines: CodeToken[][];
 }
 
+/** Beyond these bounds syntax highlighting costs more than it is worth. */
+const MAX_HIGHLIGHT_CHARS = 100_000;
+const MAX_HIGHLIGHT_LINES = 1_000;
+
 const props = withDefaults(
   defineProps<{
     /** Verbatim source between the fences; never re-parsed as Markdown. */
@@ -34,14 +38,29 @@ const languageLabel = computed(() => {
 /** Rendering normalizes line endings; the clipboard keeps the source's own. */
 const displayCode = computed(() => props.code.replace(/\r\n?/g, '\n'));
 
+/**
+ * Very large fenced blocks render as one plain text node. Shiki would turn
+ * them into tens of thousands of styled spans, which mainly slows scrolling.
+ */
+const tooLarge = computed(() => {
+  const code = displayCode.value;
+  if (code.length > MAX_HIGHLIGHT_CHARS) return true;
+  let lines = 1;
+  for (let index = code.indexOf('\n'); index !== -1; index = code.indexOf('\n', index + 1)) {
+    lines += 1;
+    if (lines > MAX_HIGHLIGHT_LINES) return true;
+  }
+  return false;
+});
+
 const highlighted = shallowRef<HighlightedSource | null>(null);
 let requestId = 0;
 
 watch(
-  [() => displayCode.value, () => language.value.id],
-  async ([code, lang]) => {
+  [() => displayCode.value, () => language.value.id, tooLarge],
+  async ([code, lang, large]) => {
     const current = ++requestId;
-    if (!lang) {
+    if (!lang || large) {
       highlighted.value = null;
       return;
     }
@@ -134,7 +153,8 @@ const { copyState, copyLabel, copyIcon, copy } = useCopyFeedback({
         <span class="md-code-copy-label">{{ copyLabel }}</span>
       </button>
     </div>
-    <pre class="md-code-pre md-code shiki"><code class="md-code-code shiki-code" data-testid="code-source"><span v-for="(line, lineIndex) in lines" :key="lineIndex" class="md-code-line"><template v-for="(token, tokenIndex) in line" :key="tokenIndex"><span v-if="hasTokenStyle(token)" class="md-token" data-testid="code-token" :class="tokenClasses(token)" :style="tokenStyle(token)">{{ token.content }}</span><template v-else>{{ token.content }}</template></template>{{ lineIndex < lines.length - 1 ? '\n' : '' }}</span></code></pre>
+    <pre v-if="tooLarge" class="md-code-pre md-code"><code class="md-code-code" data-testid="code-source">{{ displayCode }}</code></pre>
+    <pre v-else class="md-code-pre md-code shiki"><code class="md-code-code shiki-code" data-testid="code-source"><span v-for="(line, lineIndex) in lines" :key="lineIndex" class="md-code-line"><template v-for="(token, tokenIndex) in line" :key="tokenIndex"><span v-if="hasTokenStyle(token)" class="md-token" data-testid="code-token" :class="tokenClasses(token)" :style="tokenStyle(token)">{{ token.content }}</span><template v-else>{{ token.content }}</template></template>{{ lineIndex < lines.length - 1 ? '\n' : '' }}</span></code></pre>
   </div>
 </template>
 

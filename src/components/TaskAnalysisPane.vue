@@ -3,12 +3,17 @@ import { computed, nextTick, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useCopyFeedback } from '../composables/useCopyFeedback';
 import { useTaskAnalysis } from '../composables/useTaskAnalysis';
-import { diffText } from '../utils/text-diff';
-import type { ProblemSeverity } from '../utils/task-analysis';
+import { useTextDiff } from '../composables/useTextDiff';
 import type { AppError } from '../utils/errors';
 import Icon from './Icon.vue';
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
+const props = defineProps<{
+  baseChanged?: boolean;
+}>();
+const emit = defineEmits<{
+  adopt: [];
+}>();
 
 const {
   analyzing,
@@ -21,7 +26,6 @@ const {
   modelLabel,
   revisionCount,
   selectedCount,
-  severityCounts,
   canApply,
   retryAnalysis,
   cancelAnalysis,
@@ -73,9 +77,6 @@ const metaText = computed(() => {
   return t('analysis.metaReview', {
     model,
     count: problems.value.length,
-    critical: severityCounts.value.critical,
-    important: severityCounts.value.important,
-    minor: severityCounts.value.minor,
   });
 });
 
@@ -105,9 +106,12 @@ const selectedProblemsWithNumbers = computed(() =>
     .filter((problem) => problem.selected),
 );
 const omittedCount = computed(() => problems.value.length - selectedCount.value);
-const draftSegments = computed(() =>
-  draft.value === null ? [] : diffText(original.value, draft.value),
-);
+
+/**
+ * Diffing runs in a worker. Until it finishes (or if it fails) the template
+ * shows the plain draft text, so rendering a revision never blocks the UI.
+ */
+const { segments: draftSegments } = useTextDiff(original, draft);
 
 function errorDetails(error: AppError | null): string {
   if (!error) return '';
@@ -117,15 +121,14 @@ function errorDetails(error: AppError | null): string {
   return parts.join('\n');
 }
 
-function severityLabel(severity: ProblemSeverity): string {
-  return t(`analysis.severity.${severity}`);
-}
-
 function twoDigits(value: number): string {
   return String(value).padStart(2, '0');
 }
 
 function autoGrow(element: HTMLTextAreaElement): void {
+  // Chromium grows these fields through CSS `field-sizing: content` without
+  // dirtying layout here. Keep the JS fallback for browsers without it.
+  if (CSS.supports('field-sizing', 'content')) return;
   element.style.height = 'auto';
   element.style.height = `${Math.max(element.scrollHeight, 30)}px`;
 }
@@ -253,6 +256,14 @@ async function onCopy(): Promise<void> {
           >
             {{ t('analysis.undoApply') }}
           </button>
+          <button
+            type="button"
+            class="btn btn-primary btn-sm"
+            data-testid="analysis-adopt"
+            @click="emit('adopt')"
+          >
+            {{ t('analysis.adopt') }}
+          </button>
         </template>
         <template v-else-if="inReview">
           <button
@@ -363,7 +374,7 @@ async function onCopy(): Promise<void> {
                 :key="item.id"
                 class="sent-chip"
               >
-                {{ twoDigits(item.number) }} {{ severityLabel(item.severity) }}
+                {{ twoDigits(item.number) }}
               </span>
             </span>
           </div>
@@ -388,12 +399,23 @@ async function onCopy(): Promise<void> {
         class="analysis-state analysis-draft-wrap"
         data-testid="analysis-draft"
       >
+        <p
+          v-if="props.baseChanged"
+          class="draft-base-changed"
+          role="status"
+          data-testid="analysis-base-changed"
+        >
+          {{ t('analysis.draftBaseChanged') }}
+        </p>
         <div class="draft-card" tabindex="0" data-testid="analysis-draft-text">
           <p class="draft-content">
-            <template v-for="(segment, index) in draftSegments" :key="index">
-              <span v-if="segment.type === 'equal'" class="diff-equal">{{ segment.text }}</span>
-              <del v-else-if="segment.type === 'delete'" class="diff-delete" data-testid="analysis-diff-delete">{{ segment.text }}</del>
-              <ins v-else class="diff-insert" data-testid="analysis-diff-insert">{{ segment.text }}</ins>
+            <template v-if="draftSegments === null">{{ draft }}</template>
+            <template v-else>
+              <template v-for="(segment, index) in draftSegments" :key="index">
+                <span v-if="segment.type === 'equal'" class="diff-equal">{{ segment.text }}</span>
+                <del v-else-if="segment.type === 'delete'" class="diff-delete" data-testid="analysis-diff-delete">{{ segment.text }}</del>
+                <ins v-else class="diff-insert" data-testid="analysis-diff-insert">{{ segment.text }}</ins>
+              </template>
             </template>
           </p>
         </div>
@@ -417,9 +439,18 @@ async function onCopy(): Promise<void> {
           <article
             v-for="(problem, index) in problems"
             :key="problem.id"
+            v-memo="[
+              problem.problem,
+              problem.suggestion,
+              problem.originalSuggestion,
+              problem.selected,
+              index,
+              focusedId === problem.id,
+              applying,
+              locale,
+            ]"
             class="problem-card"
             :class="{ 'is-unselected': !problem.selected }"
-            :data-severity="problem.severity"
             :data-selected="problem.selected"
             data-testid="analysis-problem"
           >
@@ -436,9 +467,6 @@ async function onCopy(): Promise<void> {
             <div class="problem-main">
               <header class="problem-head">
                 <span class="problem-number">{{ twoDigits(index + 1) }}</span>
-                <span class="severity-badge" :class="`is-${problem.severity}`">
-                  {{ severityLabel(problem.severity) }}
-                </span>
                 <p class="problem-text">{{ problem.problem }}</p>
                 <span
                   v-if="problem.suggestion !== problem.originalSuggestion"
@@ -448,11 +476,6 @@ async function onCopy(): Promise<void> {
                   {{ t('analysis.edited') }}
                 </span>
               </header>
-
-              <div class="problem-field-row">
-                <span class="field-label">{{ t('analysis.impact') }}</span>
-                <p class="impact-text">{{ problem.impact }}</p>
-              </div>
 
               <div class="problem-field-row suggestion-row">
                 <label class="field-label is-suggestion" :for="`suggestion-${problem.id}`">
@@ -892,39 +915,6 @@ async function onCopy(): Promise<void> {
   letter-spacing: 0.04em;
 }
 
-.severity-badge {
-  display: inline-flex;
-  align-items: center;
-  height: 20px;
-  padding: 0 7px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-xs);
-  color: var(--text-primary);
-  font-size: var(--text-2xs);
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: 0.03em;
-  white-space: nowrap;
-}
-
-.severity-badge.is-critical {
-  border-color: var(--brand);
-  background: var(--brand);
-  color: var(--text-on-brand);
-}
-
-.severity-badge.is-important {
-  border-width: 1.5px;
-  font-weight: 700;
-}
-
-.severity-badge.is-minor {
-  border-style: dashed;
-  border-color: var(--border-strong);
-  background: var(--surface-inset);
-  color: var(--text-secondary);
-}
-
 .problem-text {
   min-width: 120px;
   flex: 1;
@@ -979,14 +969,6 @@ async function onCopy(): Promise<void> {
   border-color: var(--border-strong);
   color: var(--text-primary);
   font-weight: 600;
-}
-
-.impact-text {
-  flex: 1;
-  min-width: 0;
-  margin: 0;
-  color: var(--text-secondary);
-  word-break: break-word;
 }
 
 .editor-wrap {
@@ -1096,6 +1078,17 @@ async function onCopy(): Promise<void> {
   border-radius: var(--radius-sm);
   background: var(--surface-raised);
   box-shadow: var(--shadow-sm);
+}
+
+.draft-base-changed {
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--warning-border);
+  border-radius: var(--radius-xs);
+  background: var(--warning-soft);
+  color: var(--warning);
+  font-size: var(--text-xs);
+  line-height: 1.65;
 }
 
 .draft-content {

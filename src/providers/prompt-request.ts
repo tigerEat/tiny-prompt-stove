@@ -8,6 +8,8 @@ export interface ProviderRequest {
   systemPrompt: string;
   /** Full user-turn content, assembled by the prompt layer (notes + data block). */
   userContent: string;
+  /** Whether the endpoint should use its streaming (SSE) mode; defaults to true. */
+  stream?: boolean;
   signal: AbortSignal;
   onDelta?: (delta: StreamDelta) => void;
 }

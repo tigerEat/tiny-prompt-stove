@@ -97,6 +97,7 @@ function promptVersionTitle(entry: HistoryEntry): string {
         data-testid="history-item"
         :data-history-id="entry.id"
         :data-active="entry.id === activeId ? 'true' : 'false'"
+        :data-from-analysis="entry.fromAnalysis ? 'true' : 'false'"
         :class="{ 'is-active': entry.id === activeId }"
         role="listitem"
         :aria-setsize="entries.length"
@@ -118,6 +119,12 @@ function promptVersionTitle(entry: HistoryEntry): string {
               >
                 {{ t('mode.short.' + (entry.mode ?? 'expression')) }}
               </span>
+              <span
+                v-if="entry.fromAnalysis"
+                class="analysis-badge"
+                data-testid="history-analysis-badge"
+                :title="t('history.analysisBadgeTitle')"
+              >{{ t('history.analysisBadge') }}</span>
               <span
                 class="prompt-version"
                 data-testid="history-prompt-version"
@@ -317,6 +324,17 @@ function promptVersionTitle(entry: HistoryEntry): string {
   border-color: var(--badge-taboo-border);
   background: var(--badge-taboo-bg);
   color: var(--badge-taboo-text);
+}
+
+.analysis-badge {
+  padding: 0 4px;
+  border: 1px solid var(--info-border);
+  border-radius: var(--radius-xs);
+  background: var(--info-soft);
+  color: var(--info);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  line-height: 1.45;
 }
 
 .prompt-version {

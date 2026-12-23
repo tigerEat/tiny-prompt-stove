@@ -12,7 +12,7 @@ pnpm test:e2e:install       # 首次安装 Chromium
 pnpm dev                    # 可选：手动起开发服务器
 pnpm test:e2e:smoke         # 冒烟：3 条，几秒
 pnpm test:e2e:critical      # PR 门禁：@smoke + @p0
-pnpm test:e2e               # 全量：桌面 + 移动，54 条
+pnpm test:e2e               # 全量：桌面 + 移动，56 条
 pnpm test:e2e:preview       # 对生产构建跑全量（先 build）
 pnpm test:e2e:report        # 打开 HTML 报告
 ```
@@ -33,7 +33,7 @@ tests/e2e/
 │   └── history.panel.ts
 ├── support/
 │   ├── deepseek-mock.ts         # DeepSeek 路由 mock + 请求捕获
-│   ├── provider-mock.ts         # OpenAI-compatible / Anthropic SSE mock + 请求捕获
+│   ├── provider-mock.ts         # OpenAI-compatible / Anthropic SSE 与非流式 JSON mock + 请求捕获
 │   └── storage.ts               # IndexedDB / localStorage 造数与读取
 └── specs/
     ├── smoke/                   # @smoke

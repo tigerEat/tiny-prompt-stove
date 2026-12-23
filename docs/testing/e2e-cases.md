@@ -1,4 +1,4 @@
-# E2E 用例清单（v1 · 54 条）
+# E2E 用例清单（v1 · 56 条）
 
 - 方案与规范：[e2e-strategy.md](e2e-strategy.md)
 - 代码：[tests/e2e](../../tests/e2e/README.md)
@@ -10,9 +10,9 @@
 | 套件 | 数量 | 优先级 | 默认门禁 |
 | --- | --- | --- | --- |
 | 冒烟 `@smoke` | 3 | P0 | PR |
-| 关键业务 `@business` | 18 | P0 × 10、P1 × 8 | PR（P0）、master/nightly |
+| 关键业务 `@business` | 20 | P0 × 12、P1 × 8 | PR（P0）、master/nightly |
 | 回归 `@regression` | 33 | P1 × 25、P2 × 8 | master/nightly |
-| 合计 | 54 | P0 × 13、P1 × 33、P2 × 8 | — |
+| 合计 | 56 | P0 × 15、P1 × 33、P2 × 8 | — |
 
 ## 冒烟测试（3）
 
@@ -22,7 +22,7 @@
 | SMK-02 | P0 | `smoke/app-boot.spec.ts` | 离线 Mock 闭环 | 切 Mock → 输入 → 优化 → 结果与模式标记 → 保存成功 → 历史 1 条 → 刷新后仍在、结果为空白态 |
 | SMK-03 | P0 | `smoke/app-boot.spec.ts` | 语言与主题 | 中→英、标题/lang 更新；dark→system→light；刷新后语言与主题保持 |
 
-## 关键业务流程（18）
+## 关键业务流程（20）
 
 | ID | 优先级 | 文件 | 场景 | 关键断言 |
 | --- | --- | --- | --- | --- |
@@ -31,8 +31,8 @@
 | FLOW-03 | P0 | `business/optimize-deepseek.spec.ts` | 取消 | 首次取消回到空态且无历史；成功后再取消恢复上次结果，历史不重复 |
 | FLOW-04 | P0 | `business/optimize-deepseek.spec.ts` | 任务优化 | 模式按钮状态、结果 chip“任务优化”、Mock 任务输出、历史“任务”标记、刷新后模式保持 |
 | FLOW-05 | P1 | `business/history.spec.ts` | 历史操作 | 2 条排序与计数、点击回填/结果/meta/激活态、单条删除、清空取消、清空确认、空态 |
-| FLOW-06 | P1 | `business/history.spec.ts` | 落库与复制 | IndexedDB 记录字段完整（含 `promptId` / `promptVersion`）；结果与历史显示提示词版本；复制按钮反馈；剪贴板内容与落库结果一致（兼容 CRLF） |
-| FLOW-07 | P1 | `business/history.spec.ts` | v2 升级与刷新持久化 | v2 历史经 v3 升级保留、`promptId` 回填、`promptVersion` 保持未记录；历史条目、Mock 模式、thinking 在刷新后保持 |
+| FLOW-06 | P1 | `business/history.spec.ts` | 落库与复制 | IndexedDB 记录字段完整（含 `promptId` / `promptVersion` / `fromAnalysis`）；直接优化的记录不带分析标记；结果与历史显示提示词版本；复制按钮反馈；剪贴板内容与落库结果一致（兼容 CRLF） |
+| FLOW-07 | P1 | `business/history.spec.ts` | 旧版本升级与刷新持久化 | v2 历史经 v4 升级保留、`promptId` 回填、`promptVersion` 保持未记录、`fromAnalysis: false`；v3 历史经 v4 升级时仅 `task-revision` 记录为 `fromAnalysis: true` 并显示“分析”标记；历史条目、Mock 模式、thinking 在刷新后保持 |
 | FLOW-08 | P0 | `business/settings.spec.ts` | Key 生命周期 | Mock 切换、DeepSeek 缺 Key 校验、保存/记住/刷新回填、删除已存 Key、状态胶囊变化 |
 | FLOW-09 | P0 | `business/settings.spec.ts` | 思考设置 | Mock 结果展示思考、历史 R、刷新后设置保持 |
 | FLOW-10 | P1 | `business/streaming.spec.ts` | 流式呈现 | 请求未完成即显示“思考过程（实时）”与流式正文；加载文案随思考/生成切换；结束后 live 区消失、思考转折叠、结果落库 1 条 |
@@ -41,9 +41,11 @@
 | FLOW-13 | P1 | `business/providers.spec.ts` | Qwen 配置与契约 | 设置显示默认模型并可修改；开启深度思考；请求带 Bearer、模型、system / user 消息、`<task_data>` 与 `enable_thinking`；思考流展示并进历史；刷新后 Key / 模型 / 思考保持 |
 | FLOW-14 | P1 | `business/providers.spec.ts` | Kimi 配置与契约 | 设置显示默认模型并可修改；开启深度思考；请求带 Bearer、模型、system / user 消息、`<task_data>` 与 `thinking.type`；思考流展示并进历史；刷新后 Key / 模型 / 思考保持 |
 | FLOW-15 | P0 | `business/task-analysis.spec.ts` | 任务分析入口 | 「分析问题」只在任务优化模式出现；空输入、无 Key 或表达模式不可用 |
-| FLOW-16 | P0 | `business/task-analysis.spec.ts` | 分析 → 编辑 → 模型改稿 | 任务分析提示词与重要说明请求契约；非法 severity / 非法 JSON 不渲染；问题按关键→重要→次要排序；建议可编辑与恢复；仅发送勾选与编辑后的建议；模型改稿加载态、diff 高亮、撤销保留选择与编辑；不写历史 |
-| FLOW-17 | P0 | `business/task-analysis.spec.ts` | 非法分析结果重试 | 非法 JSON / 未知 severity 显示格式错误、不渲染卡片；重试成功后显示 4 张卡片；不写历史 |
+| FLOW-16 | P0 | `business/task-analysis.spec.ts` | 分析 → 编辑 → 模型改稿 → 应用修改稿 | 任务分析与改稿请求均带 `stream: false` 并解析非流式 JSON；分析使用 `task-analysis@1.1.0`，提示词只要求 `problem` / `suggestion`，不包含 `severity` / `impact`；响应只有问题与建议两字段即可通过校验，卡片不展示严重程度或影响；建议可编辑与恢复；改稿请求仅包含原稿与勾选、编辑后的建议文本数组，不含 `problem`；模型改稿加载态、diff 高亮、撤销保留选择与编辑；未应用草稿不写历史；应用修改稿后写回原稿、以 `task-revision@1.1.0` 与 `fromAnalysis: true` 落库、历史项显示“分析”标记，可继续编辑、优化与再次分析 |
+| FLOW-17 | P0 | `business/task-analysis.spec.ts` | 非法分析结果重试 | 缺少 `suggestion` 等必需字段时显示格式错误、不渲染卡片；重试成功后显示 4 张卡片；不写历史 |
 | FLOW-18 | P0 | `business/task-analysis.spec.ts` | 取消模型改稿 | 改稿中可停止；回到建议列表并保留编辑；不显示修改稿；不写历史 |
+| FLOW-19 | P0 | `business/task-analysis.spec.ts` | Anthropic 非流式任务分析与改稿 | 设置 Anthropic 后分析与改稿请求带 `stream: false` 且复用同一端点；从非流式 JSON 文本块解析问题卡片与修改稿；改稿请求仅发送建议文本数组；未应用草稿不写历史 |
+| FLOW-20 | P0 | `business/task-analysis.spec.ts` | 分析流程不阻断工作区 | 分析、改稿与待确认修改稿期间可编辑原稿、切换模式、打开历史与单独优化；草稿仍可返回应用并落库 |
 
 ## 回归测试（33）
 
@@ -73,7 +75,7 @@
 | REG-13 | P2 | `regression/result.spec.ts` | 代码块语言与高亮 | SQL/JS/JSON 三个代码块分别显示 `SQL`/`JavaScript`/`JSON`，Shiki 高亮生效（`data-highlighted="true"` 且出现语法 token） |
 | REG-14 | P2 | `regression/result.spec.ts` | 四级围栏嵌套与复制 | 一个 Markdown 代码块完整保留内部 SQL/JS 三级围栏源码；复制内容与内部源码一致且不含外层围栏 |
 | REG-15 | P2 | `regression/result.spec.ts` | 五级围栏嵌套 | 五级围栏内的四级围栏及内部三级代码块整体作为 Markdown 源码展示 |
-| REG-16 | P2 | `regression/result.spec.ts` | 流式未闭合代码块 | 加载态流式返回未闭合围栏时实时预览仍保留代码块；响应以未闭合围栏结束时仍正常渲染正文与代码块，不丢失内容、不产生页面错误 |
+| REG-16 | P2 | `regression/result.spec.ts` | 流式正文按纯文本呈现 | 加载态流式返回未闭合围栏时只显示原始文本，不解析 Markdown、不生成代码块；响应完成后正常渲染 Markdown 正文与代码块，不丢失内容、不产生页面错误 |
 
 ### 设置与外观（5）
 
@@ -107,7 +109,7 @@
 | REG-50 | P1 | `regression/mobile.spec.ts` | 移动布局 | 历史栏与分隔把手隐藏、历史按钮可见、主题/语言/状态隐藏、底部操作条；Mock 优化成功；抽屉 1 条 |
 | REG-51 | P1 | `regression/mobile.spec.ts` | 移动设置外观 | 主题切换立即生效；切英文；关闭后英文界面；刷新后标题/主题保持 |
 | REG-52 | P1 | `regression/mobile.spec.ts` | 移动历史回放 | 抽屉 2 条；点击回填并自动关闭；再次打开/关闭正常 |
-| REG-55 | P1 | `regression/mobile.spec.ts` | 移动任务分析 | 任务优化模式底部出现「分析问题」；Mock 分析后固定应用栏可用；应用后显示复制 / 撤销；无横向溢出；撤销回建议列表并关闭分析 |
+| REG-55 | P1 | `regression/mobile.spec.ts` | 移动任务分析 | 任务优化模式底部出现「分析问题」；Mock 分析后固定应用栏可用；改稿后显示复制 / 撤销 / 应用修改稿且无横向溢出；撤销回建议列表；待应用草稿不阻断移动端历史抽屉；返回草稿仍可应用落库并恢复编辑、优化与再次分析 |
 
 ### 容错（1）
 
@@ -121,8 +123,8 @@
 | --- | --- | --- |
 | SMK-01 / SMK-03 / REG-01 / REG-02 / REG-20～REG-22 / REG-24 / REG-53 / REG-54 | 默认（DeepSeek 无 Key） | 无 |
 | SMK-02 / FLOW-03 / FLOW-04 / FLOW-06 / FLOW-09 / FLOW-10 / REG-03 / REG-04 / REG-11 / REG-50 | UI 或 `seedAppState` 切 Mock | 离线 Mock（首包 700ms，之后逐块回放） |
-| FLOW-01 / FLOW-02 / FLOW-08 / REG-10 / REG-30～REG-39 | `seedAppState` 写入 DeepSeek + 假 Key | `api.success` / `api.sequence`（SSE 分块帧） |
-| FLOW-11～FLOW-14 | 通过设置界面填写 OpenAI / Anthropic / Qwen / Kimi 假 Key 与模型 | `ProviderMock.success`（OpenAI-compatible 或 Anthropic 原生 SSE 帧） |
+| FLOW-01 / FLOW-02 / FLOW-08 / FLOW-16～FLOW-18 / FLOW-20 / REG-10 / REG-30～REG-39 | `seedAppState` 写入 DeepSeek + 假 Key | `api.success` / `api.sequence`（优化为 SSE 分块帧；分析与改稿为 `stream: false` 的 JSON 消息） |
+| FLOW-11～FLOW-14 / FLOW-19 | 通过设置界面或 `seedAppState` 配置 OpenAI / Anthropic / Qwen / Kimi 假 Key 与模型 | `ProviderMock.success`（优化为 OpenAI-compatible 或 Anthropic 原生 SSE 帧；FLOW-19 的分析与改稿为 JSON） |
 | FLOW-05 / FLOW-07 / REG-23 / REG-52 | 造 1～2 条历史（FLOW-07 另含设置） | 无调用 |
 | REG-60 | `IDBFactory.open` 抛错 | 离线 Mock |
 

@@ -40,8 +40,19 @@ const {
   clear: clearAllHistory,
 } = useHistory();
 
-const { phase, result, error, original, liveReasoning, liveText, run, cancel, reset, setFromHistory } =
-  useOptimizer();
+const {
+  phase,
+  result,
+  error,
+  original,
+  liveReasoning,
+  liveText,
+  run,
+  cancel,
+  reset,
+  setFromHistory,
+  setFromRevision,
+} = useOptimizer();
 
 const {
   active: analysisActive,
@@ -50,6 +61,7 @@ const {
   applying: revisionLoading,
   draft: analysisDraft,
   problems: analysisProblems,
+  original: analysisOriginal,
   selectedCount: analysisSelectedCount,
   canApply: canApplyAnalysis,
   analyze: runAnalysis,
@@ -86,11 +98,38 @@ const resultModelName = ref('');
 const resultMode = ref<PromptMode>('expression');
 const resultPromptVersion = ref<string | undefined>(undefined);
 const saveStatus = ref<'none' | 'saved' | 'failed' | 'fromHistory'>('none');
+// Captured when analysis starts so adopting a draft records the model that
+// actually produced it, even if settings change while the pane is open.
+const analysisModelId = ref<ProviderId>('deepseek-flash');
+const analysisModelName = ref('');
+const adoptingRevision = ref(false);
+// The analysis session is an independent right-pane view. Switching to the
+// ordinary result view never cancels or discards it.
+const rightPane = ref<'result' | 'analysis'>('result');
+
+const trimmedInput = computed(() => input.value.trim());
+const hasInput = computed(() => trimmedInput.value.length > 0);
+// ResultPane only needs to know whether the editor diverged from the prompt
+// that produced the visible result. Passing the full prompt made every
+// keystroke re-render the result pane, and its preview, even when unchanged.
+const originalChanged = computed(() => trimmedInput.value !== original.value.trim());
 
 const taskAvailable = computed(() => isPromptVariantReady('task'));
 const taskAnalysisAvailable = computed(
   () => isPromptVariantReady('task') && PROMPT_VARIANTS.taskAnalysis.systemPrompt.trim().length > 0,
 );
+const analysisShown = computed(() => analysisActive.value && rightPane.value === 'analysis');
+// A draft was produced from the prompt captured at analysis start; if the
+// editor now holds something else, applying the draft replaces that input.
+const analysisBaseChanged = computed(
+  () => analysisActive.value && input.value !== analysisOriginal.value,
+);
+const analysisTabLabel = computed(() => {
+  if (analysisLoading.value) return t('analysis.tabAnalyzing');
+  if (revisionLoading.value) return t('analysis.tabApplying');
+  if (analysisDraft.value !== null) return t('analysis.tabDraft');
+  return t('analysis.tabAnalysis');
+});
 
 const storageWarning = computed(
   () => settingsStorageError.value || historyStorageError.value,
@@ -98,19 +137,18 @@ const storageWarning = computed(
 
 const canOptimize = computed(
   () =>
-    input.value.trim().length > 0 &&
+    hasInput.value &&
     isKeyReady.value &&
     phase.value !== 'loading' &&
-    !analysisActive.value &&
     (settings.mode === 'expression' || taskAvailable.value),
 );
 
 const canAnalyze = computed(
   () =>
-    input.value.trim().length > 0 &&
+    hasInput.value &&
     isKeyReady.value &&
     phase.value !== 'loading' &&
-    !analysisActive.value &&
+    !analysisLoading.value &&
     settings.mode === 'task' &&
     taskAvailable.value &&
     taskAnalysisAvailable.value,
@@ -141,10 +179,10 @@ function onWindowKeydown(event: KeyboardEvent): void {
   if (phase.value === 'loading') {
     event.preventDefault();
     cancel();
-  } else if (analysisLoading.value) {
+  } else if (analysisShown.value && analysisLoading.value) {
     event.preventDefault();
     cancelAnalysis();
-  } else if (revisionLoading.value) {
+  } else if (analysisShown.value && revisionLoading.value) {
     event.preventDefault();
     cancelApply();
   }
@@ -164,7 +202,6 @@ async function openSettings(): Promise<void> {
 }
 
 async function openHistory(): Promise<void> {
-  if (analysisActive.value) return;
   await loadHistory();
   if (historyDialogRef.value && !historyDialogRef.value.open) {
     historyDialogRef.value.showModal();
@@ -187,7 +224,8 @@ function newId(): string {
 }
 
 async function optimize(): Promise<void> {
-  if (!canOptimize.value || analysisActive.value) return;
+  if (!canOptimize.value) return;
+  rightPane.value = 'result';
 
   const prompt = input.value.trim();
   const modelId = settings.modelId;
@@ -215,6 +253,7 @@ async function optimize(): Promise<void> {
     mode,
     promptId: promptVersion.promptId,
     promptVersion: promptVersion.version,
+    fromAnalysis: false,
     original: prompt,
     optimized: response.text,
     reasoning: response.reasoning,
@@ -232,11 +271,14 @@ async function optimize(): Promise<void> {
 
 function analyzePrompt(): void {
   if (!canAnalyze.value) return;
+  rightPane.value = 'analysis';
   const prompt = input.value;
   const modelId = settings.modelId;
   const modelName = modelFor(modelId);
   const provider = getProvider(modelId);
   const modelLabel = [t(`models.${modelId}`), modelName].filter(Boolean).join(' · ');
+  analysisModelId.value = modelId;
+  analysisModelName.value = modelName;
   void runAnalysis({
     provider,
     prompt,
@@ -257,24 +299,21 @@ function retry(): void {
 }
 
 function updateInput(value: string): void {
-  if (analysisActive.value) return;
   input.value = value;
 }
 
 function changeMode(mode: PromptMode): void {
-  if (analysisActive.value) return;
   if (mode === 'task' && !taskAvailable.value) return;
   void persistMode(mode);
 }
 
 function fillExample(): void {
-  if (analysisActive.value) return;
   input.value = t('input.examplePrompt');
 }
 
 function clearWorkspace(): void {
-  if (analysisActive.value) return;
   closeAnalysis();
+  rightPane.value = 'result';
   cancel();
   reset();
   input.value = '';
@@ -286,7 +325,7 @@ function clearWorkspace(): void {
 }
 
 function loadFromHistory(entry: HistoryEntry): void {
-  if (analysisActive.value) return;
+  rightPane.value = 'result';
   input.value = entry.original;
   setFromHistory(entry);
   resultAt.value = entry.createdAt;
@@ -327,6 +366,51 @@ async function copyAnalysisDraft(): Promise<void> {
   if (analysisDraft.value === null) return;
   await copyText(analysisDraft.value);
 }
+
+/**
+ * Accepts the reviewed revision: it replaces the prompt in the editor and is
+ * stored as a successful task-revision result. Other workspace operations are
+ * never locked; only this explicit action ends the analysis session.
+ */
+async function adoptAnalysisDraft(): Promise<void> {
+  if (analysisDraft.value === null || adoptingRevision.value) return;
+  adoptingRevision.value = true;
+
+  const revised = analysisDraft.value;
+  const promptVersion = PROMPT_VARIANTS.taskRevision;
+  const entry: HistoryEntry = {
+    id: newId(),
+    createdAt: Date.now(),
+    modelId: analysisModelId.value,
+    model: analysisModelName.value || undefined,
+    mode: 'task',
+    promptId: promptVersion.promptId,
+    promptVersion: promptVersion.version,
+    fromAnalysis: true,
+    original: analysisOriginal.value,
+    optimized: revised,
+  };
+
+  closeAnalysis();
+  rightPane.value = 'result';
+  input.value = revised;
+  setFromRevision(revised);
+  resultAt.value = entry.createdAt;
+  resultModelId.value = entry.modelId;
+  resultModelName.value = entry.model ?? '';
+  resultMode.value = 'task';
+  resultPromptVersion.value = entry.promptVersion;
+  saveStatus.value = 'none';
+  activeHistoryId.value = null;
+
+  try {
+    const saved = await addHistory(entry);
+    saveStatus.value = saved ? 'saved' : 'failed';
+    activeHistoryId.value = saved ? entry.id : null;
+  } finally {
+    adoptingRevision.value = false;
+  }
+}
 </script>
 
 <template>
@@ -340,7 +424,7 @@ async function copyAnalysisDraft(): Promise<void> {
 
     <main
       class="workspace"
-      :class="{ 'is-resizing': isResizing, 'is-analysis': analysisActive }"
+      :class="{ 'is-resizing': isResizing, 'is-analysis': analysisShown }"
       data-testid="workspace"
     >
       <div ref="splitEl" class="split-panes" :style="splitStyle">
@@ -350,7 +434,6 @@ async function copyAnalysisDraft(): Promise<void> {
           :can-analyze="canAnalyze"
           :optimizing="optimizing"
           :analyzing="analysisLoading"
-          :locked="analysisActive"
           :key-missing="keyMissing"
           :mode="settings.mode"
           :task-available="taskAvailable"
@@ -389,36 +472,70 @@ async function copyAnalysisDraft(): Promise<void> {
           @dblclick.prevent="resetSplit"
         ></div>
 
-        <TaskAnalysisPane v-if="analysisActive" />
-        <ResultPane
-          v-else
-          :phase="phase"
-          :result="result"
-          :error="error"
-          :original="original"
-          :input="input"
-          :key-missing="keyMissing"
-          :model-id="settings.modelId"
-          :model-name="modelFor(settings.modelId)"
-          :result-model-id="resultModelId"
-          :result-model-name="resultModelName"
-          :result-mode="resultMode"
-          :result-prompt-version="resultPromptVersion"
-          :result-at="resultAt"
-          :save-status="saveStatus"
-          :stream-reasoning="liveReasoning"
-          :stream-text="liveText"
-          @retry="retry"
-          @cancel="cancelOptimize"
-          @open-settings="openSettings"
-        />
+        <div class="result-region" data-testid="result-region">
+          <div
+            v-if="analysisActive"
+            class="region-tabs"
+            role="tablist"
+            :aria-label="t('result.viewLabel')"
+            data-testid="result-region-tabs"
+          >
+            <button
+              type="button"
+              role="tab"
+              :aria-selected="!analysisShown"
+              :class="{ selected: !analysisShown }"
+              data-testid="show-result-view"
+              @click="rightPane = 'result'"
+            >
+              {{ t('result.title') }}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              :aria-selected="analysisShown"
+              :class="{ selected: analysisShown }"
+              data-testid="show-analysis-view"
+              @click="rightPane = 'analysis'"
+            >
+              {{ analysisTabLabel }}
+            </button>
+          </div>
+          <div class="result-region-body">
+            <TaskAnalysisPane
+              v-if="analysisShown"
+              :base-changed="analysisBaseChanged && analysisDraft !== null"
+              @adopt="adoptAnalysisDraft"
+            />
+            <ResultPane
+              v-else
+              :phase="phase"
+              :result="result"
+              :error="error"
+              :has-input="hasInput"
+              :original-changed="originalChanged"
+              :key-missing="keyMissing"
+              :model-id="settings.modelId"
+              :model-name="modelFor(settings.modelId)"
+              :result-model-id="resultModelId"
+              :result-model-name="resultModelName"
+              :result-mode="resultMode"
+              :result-prompt-version="resultPromptVersion"
+              :result-at="resultAt"
+              :save-status="saveStatus"
+              :stream-reasoning="liveReasoning"
+              :stream-text="liveText"
+              @retry="retry"
+              @cancel="cancelOptimize"
+              @open-settings="openSettings"
+            />
+          </div>
+        </div>
       </div>
 
       <aside
         class="history-rail"
-        :class="{ 'is-analysis-busy': analysisLoading || revisionLoading }"
         :aria-label="t('history.title')"
-        :inert="analysisActive"
         data-testid="history-rail"
       >
         <HistoryPanel
@@ -433,7 +550,7 @@ async function copyAnalysisDraft(): Promise<void> {
     </main>
 
     <div class="mobile-actionbar" data-testid="mobile-actionbar">
-      <template v-if="analysisActive">
+      <template v-if="analysisShown">
         <template v-if="analysisLoading">
           <div class="mobile-hint">
             <span role="status">{{ t('analysis.analyzingStatus') }}</span>
@@ -480,6 +597,14 @@ async function copyAnalysisDraft(): Promise<void> {
               @click="discardDraft"
             >
               {{ t('analysis.undoApply') }}
+            </button>
+            <button
+              type="button"
+              class="btn btn-primary"
+              data-testid="mobile-analysis-adopt"
+              @click="adoptAnalysisDraft"
+            >
+              {{ t('analysis.adopt') }}
             </button>
           </div>
         </template>
@@ -657,16 +782,87 @@ async function copyAnalysisDraft(): Promise<void> {
   min-height: 0;
 }
 
-.split-panes > .result-pane,
+.result-region,
 .history-rail {
   border-left: 1px solid var(--border-hairline);
 }
 
 /* UNCANNY: each pane divider is echoed one pixel inside the seam, so the
    grid never quite closes. Purely decorative, never on the content layer. */
-[data-system='uncanny'] .split-panes > .result-pane,
+[data-system='uncanny'] .result-region,
 [data-system='uncanny'] .history-rail {
   box-shadow: inset 1px 0 0 var(--sig-rule);
+}
+
+.result-region {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.region-tabs {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: stretch;
+  gap: 20px;
+  min-height: 36px;
+  padding: 0 var(--layout-pane-pad);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.region-tabs button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  color: var(--tabs-text);
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  transition: color var(--dur-fast) var(--ease);
+}
+
+.region-tabs button::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: var(--tabs-indicator);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--dur-base) var(--ease);
+}
+
+.region-tabs button:hover:not(.selected) {
+  color: var(--tabs-text-hover);
+}
+
+.region-tabs button.selected {
+  color: var(--tabs-text-active);
+}
+
+.region-tabs button.selected::after {
+  transform: scaleX(1);
+}
+
+.result-region-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.result-region-body > .result-pane {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .pane-resizer {
@@ -692,10 +888,6 @@ async function copyAnalysisDraft(): Promise<void> {
   min-height: 0;
   overflow: hidden;
   background: var(--atmos-rail-veil);
-}
-
-.history-rail.is-analysis-busy {
-  opacity: 0.48;
 }
 
 .storage-banner {
@@ -796,9 +988,14 @@ async function copyAnalysisDraft(): Promise<void> {
     flex-direction: column;
   }
 
-  .split-panes > .result-pane {
+  .result-region {
     border-left: 0;
     border-top: 1px solid var(--border);
+  }
+
+  .region-tabs {
+    min-height: 34px;
+    padding: 0 var(--layout-pane-pad-mobile);
   }
 
   .pane-resizer {

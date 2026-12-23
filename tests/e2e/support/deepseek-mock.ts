@@ -29,7 +29,7 @@ export interface DeepSeekReply {
   errorMessage?: string;
   /** Raw response body; overrides the generated frames. */
   rawBody?: string;
-  /** Content type override; defaults to SSE for 2xx and JSON otherwise. */
+  /** Content type override; defaults to SSE for streaming 2xx replies and JSON otherwise. */
   contentType?: string;
   /** Delay before fulfilling; useful for loading/cancel assertions. */
   delayMs?: number;
@@ -59,11 +59,12 @@ function chunk(value: string): string[] {
  * Intercepts DeepSeek traffic for the page. Tests never call the real API:
  * the fixture-level network guard aborts any external request that reaches it.
  *
- * The app always requests `stream: true`, so successful replies are synthesized
- * as `text/event-stream` frames; error replies keep the JSON body the real API
- * returns before a stream starts. Responses are queued in order; the last reply
- * repeats if the app calls more than expected. Every POST is captured for
- * contract assertions.
+ * Successful optimization replies are synthesized as `text/event-stream` frames
+ * because the app requests `stream: true`. Task analysis and revision request
+ * `stream: false`, so those replies mirror the non-streaming JSON message shape.
+ * Error replies keep the JSON body the real API returns before a stream starts.
+ * Responses are queued in order; the last reply repeats if the app calls more
+ * than expected. Every POST is captured for contract assertions.
  */
 export class DeepSeekMock {
   readonly calls: CapturedDeepSeekCall[] = [];
@@ -157,11 +158,13 @@ export class DeepSeekMock {
       return;
     }
 
+    const payload = this.readJson(request.postData()) as { stream?: unknown } | null;
+    const streaming = payload?.stream !== false;
     this.calls.push({
       url: request.url(),
       method: request.method(),
       headers: request.headers(),
-      body: this.readJson(request.postData()),
+      body: payload,
     });
 
     const reply = this.nextReply();
@@ -176,11 +179,17 @@ export class DeepSeekMock {
     const successful = status < 400;
     const contentType =
       reply.contentType ??
-      (reply.rawBody !== undefined || !successful ? 'application/json' : 'text/event-stream');
+      (reply.rawBody !== undefined || !successful || !streaming
+        ? 'application/json'
+        : 'text/event-stream');
     const headers = { ...CORS_HEADERS, 'content-type': contentType };
     const body =
       reply.rawBody ??
-      (successful ? this.buildEventStream(reply) : JSON.stringify(this.buildError(reply)));
+      (!successful
+        ? JSON.stringify(this.buildError(reply))
+        : streaming
+          ? this.buildEventStream(reply)
+          : JSON.stringify(this.buildMessage(reply)));
 
     try {
       await route.fulfill({ status, headers, body });
@@ -226,6 +235,14 @@ export class DeepSeekMock {
 
   private buildEventStream(reply: DeepSeekReply): string {
     return this.buildFrames(reply).join('');
+  }
+
+  private buildMessage(reply: DeepSeekReply): unknown {
+    const message: Record<string, unknown> = { role: 'assistant', content: reply.text ?? '' };
+    if (reply.reasoning) message.reasoning_content = reply.reasoning;
+    return {
+      choices: [{ message, finish_reason: reply.finishReason ?? 'stop' }],
+    };
   }
 
   private buildError(reply: DeepSeekReply): unknown {

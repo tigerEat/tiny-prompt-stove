@@ -42,9 +42,10 @@ function chunk(value: string): string[] {
 }
 
 /**
- * Synthesizes each provider's native SSE shape without calling the real API.
- * The route is installed only when a reply is queued, so suites that never use
- * a provider never intercept its host. Qwen and Kimi share the OpenAI SSE shape.
+ * Synthesizes each provider's native streaming or non-streaming success shape
+ * without calling the real API. The route is installed only when a reply is
+ * queued, so suites that never use a provider never intercept its host. Qwen
+ * and Kimi share the OpenAI wire format.
  */
 export class ProviderMock {
   readonly calls: CapturedProviderCall[] = [];
@@ -76,19 +77,24 @@ export class ProviderMock {
       return;
     }
 
+    const payload = this.readJson(request.postData()) as { stream?: unknown } | null;
+    const streaming = payload?.stream !== false;
     this.calls.push({
       url: request.url(),
       method: request.method(),
       headers: request.headers(),
-      body: this.readJson(request.postData()),
+      body: payload,
     });
 
     const reply = this.reply ?? { text: 'ProviderMock: call api.success() first' };
-    const body = this.buildEventStream(reply);
+    const body = streaming ? this.buildEventStream(reply) : this.buildMessage(reply);
     try {
       await route.fulfill({
         status: 200,
-        headers: { ...CORS_HEADERS, 'content-type': 'text/event-stream' },
+        headers: {
+          ...CORS_HEADERS,
+          'content-type': streaming ? 'text/event-stream' : 'application/json',
+        },
         body,
       });
     } catch {
@@ -112,6 +118,20 @@ export class ProviderMock {
 
   private buildEventStream(reply: ProviderReply): string {
     return this.kind === 'anthropic' ? this.buildAnthropic(reply) : this.buildOpenAI(reply);
+  }
+
+  private buildMessage(reply: ProviderReply): string {
+    if (this.kind === 'anthropic') {
+      const content: unknown[] = [];
+      if (reply.reasoning) content.push({ type: 'thinking', thinking: reply.reasoning });
+      content.push({ type: 'text', text: reply.text });
+      return JSON.stringify({ content, stop_reason: this.finishReason(reply) });
+    }
+    const message: Record<string, unknown> = { content: reply.text };
+    if (reply.reasoning) message.reasoning_content = reply.reasoning;
+    return JSON.stringify({
+      choices: [{ message, finish_reason: this.finishReason(reply) }],
+    });
   }
 
   private buildOpenAI(reply: ProviderReply): string {

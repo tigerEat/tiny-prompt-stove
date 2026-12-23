@@ -14,6 +14,8 @@ export interface HistoryEntry {
   promptId?: PromptId;
   /** Frozen prompt version; absent on rows created before v3 and never guessed. */
   promptVersion?: string;
+  /** True when the result was adopted from the task analysis revision flow. */
+  fromAnalysis?: boolean;
   original: string;
   optimized: string;
   reasoning?: string;
@@ -75,6 +77,21 @@ export class AppDatabase extends Dexie {
           .toCollection()
           .modify((entry) => {
             if (!entry.promptId) entry.promptId = entry.mode === 'task' ? 'task' : 'expression';
+          }),
+      );
+    // Adds HistoryEntry.fromAnalysis without an index. Only task-revision rows
+    // were produced by the analysis flow; every other row is a direct result.
+    this.version(4)
+      .stores({
+        history: 'id, createdAt',
+        settings: 'key',
+      })
+      .upgrade((tx) =>
+        tx
+          .table<HistoryEntry, string>('history')
+          .toCollection()
+          .modify((entry) => {
+            entry.fromAnalysis = entry.promptId === 'task-revision';
           }),
       );
   }

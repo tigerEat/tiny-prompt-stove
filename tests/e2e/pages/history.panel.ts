@@ -45,6 +45,10 @@ export class HistoryPanel {
     return this.items.nth(index).getByTestId('history-prompt-version');
   }
 
+  analysisBadge(index = 0): Locator {
+    return this.items.nth(index).getByTestId('history-analysis-badge');
+  }
+
   async expectActive(index = 0): Promise<void> {
     await expect(this.items.nth(index)).toHaveAttribute('data-active', 'true');
   }

@@ -81,53 +81,37 @@ function buildSyntheticAnalysis(isZh: boolean): string {
   const problems = isZh
     ? [
         {
-          severity: 'critical',
           problem: '缺分析口径：没说清范围、关键维度和问题的判定标准。',
-          impact: '不同口径会得出不同结论，结果可能偏离你真正关心的决策。',
           suggestion: '在提示词中补充分析范围、关键维度，以及判断问题优先级的明确标准。',
         },
         {
-          severity: 'important',
           problem: '缺交付要求：没规定输出的结构、篇幅和呈现形式。',
-          impact: '输出可能详略失当、重点后置，难以直接使用。',
           suggestion: '补充输出结构、篇幅上限与呈现格式。',
         },
         {
-          severity: 'important',
           problem: '建议缺可执行标准：没要求说明针对问题、预期效果和负责人。',
-          impact: '建议可能停留在方向性描述，无法排优先级，也难以落地。',
           suggestion: '要求每条建议注明针对的问题、预期效果、负责人角色和完成时限，并按优先级排序。',
         },
         {
-          severity: 'minor',
           problem: '未规定数据缺失或异常时的处理方式。',
-          impact: '遇到缺失数据时，模型可能自行假设甚至编造数字，削弱可信度。',
           suggestion: '要求数据缺失或异常时显式标注，说明假设与影响，不得编造数字。',
         },
       ]
     : [
         {
-          severity: 'critical',
           problem: 'Missing analysis criteria: the scope, dimensions and how to judge a major problem are not defined.',
-          impact: 'Different criteria lead to different conclusions, so the result may miss the decisions the reader cares about.',
           suggestion: 'State the scope, key dimensions and a clear rule for ranking the most important problems.',
         },
         {
-          severity: 'important',
           problem: 'Missing delivery requirements: the structure, length and format of the output are not specified.',
-          impact: 'The answer may bury the point or be hard to use directly.',
           suggestion: 'Specify the section structure, length limit and output format.',
         },
         {
-          severity: 'important',
           problem: 'Suggestions lack an action standard: no owner, expected effect or deadline is requested.',
-          impact: 'Recommendations may stay directional and be hard to prioritize or execute.',
           suggestion: 'Require every recommendation to name the problem it addresses, the expected effect, an owner role and a deadline, ranked by priority.',
         },
         {
-          severity: 'minor',
           problem: 'Missing data or anomalies are not addressed.',
-          impact: 'The model may assume or invent numbers when data is missing.',
           suggestion: 'Require missing or anomalous data to be flagged explicitly with assumptions and impact, and never invented.',
         },
       ];
@@ -140,11 +124,12 @@ function buildSyntheticRevision(payloadText: string, isZh: boolean): string {
   try {
     const payload = JSON.parse(payloadText) as {
       original_prompt?: unknown;
-      selected_suggestions?: Array<{ suggestion?: unknown }>;
+      selected_suggestions?: unknown;
     };
     original = typeof payload.original_prompt === 'string' ? payload.original_prompt : '';
-    suggestions = (payload.selected_suggestions ?? [])
-      .map((item) => (typeof item.suggestion === 'string' ? item.suggestion.trim() : ''))
+    const selected = Array.isArray(payload.selected_suggestions) ? payload.selected_suggestions : [];
+    suggestions = selected
+      .map((item) => (typeof item === 'string' ? item.trim() : ''))
       .filter(Boolean);
   } catch {
     return payloadText;
@@ -224,8 +209,10 @@ export const mockProvider: ModelProvider = {
       ? buildSyntheticReasoning(input.prompt, isZh, mode)
       : undefined;
 
-    if (reasoning) await emit(reasoning, 'reasoning', input, signal);
-    await emit(text, 'text', input, signal);
+    if (input.stream !== false) {
+      if (reasoning) await emit(reasoning, 'reasoning', input, signal);
+      await emit(text, 'text', input, signal);
+    }
 
     return { text, reasoning, truncated: false };
   },

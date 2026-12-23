@@ -93,12 +93,13 @@ async function readEventStream(
 }
 
 export async function requestAnthropic(request: AnthropicRequest): Promise<AnthropicResult> {
+  const streaming = request.stream !== false;
   const body: Record<string, unknown> = {
     model: request.model,
     max_tokens: MAX_TOKENS,
     system: request.systemPrompt,
     messages: [{ role: 'user', content: request.userContent }],
-    stream: true,
+    stream: streaming,
   };
   if (request.thinking) {
     body.thinking = { type: 'enabled', budget_tokens: THINKING_BUDGET };
@@ -139,7 +140,7 @@ export async function requestAnthropic(request: AnthropicRequest): Promise<Anthr
 
   const contentType = response.headers.get('content-type') ?? '';
   if (contentType.toLowerCase().includes('text/event-stream')) {
-    const streamed = await readEventStream(response, request.onDelta);
+    const streamed = await readEventStream(response, streaming ? request.onDelta : undefined);
     content = streamed.text.trim();
     reasoning = streamed.reasoning.trim() || undefined;
     finishReason = streamed.finishReason;

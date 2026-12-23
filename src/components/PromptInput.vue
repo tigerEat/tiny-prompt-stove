@@ -9,7 +9,6 @@ const props = defineProps<{
   canAnalyze: boolean;
   optimizing: boolean;
   analyzing: boolean;
-  locked?: boolean;
   keyMissing: boolean;
   mode: PromptMode;
   taskAvailable: boolean;
@@ -27,7 +26,21 @@ const emit = defineEmits<{
 
 const { t } = useI18n();
 
-const charCount = computed(() => Array.from(props.modelValue).length);
+/** Counts Unicode code points without allocating an array for the whole input. */
+function countCodePoints(value: string): number {
+  let count = 0;
+  for (let index = 0; index < value.length; index += 1) {
+    const unit = value.charCodeAt(index);
+    if (unit >= 0xd800 && unit <= 0xdbff) {
+      const next = value.charCodeAt(index + 1);
+      if (next >= 0xdc00 && next <= 0xdfff) index += 1;
+    }
+    count += 1;
+  }
+  return count;
+}
+
+const charCount = computed(() => countCodePoints(props.modelValue));
 const countLabel = computed(() =>
   charCount.value === 1
     ? t('input.countOne', { n: 1 })
@@ -39,7 +52,6 @@ function onInput(event: Event): void {
 }
 
 function selectMode(next: PromptMode): void {
-  if (props.locked) return;
   if (next === 'task' && !props.taskAvailable) return;
   if (next !== props.mode) emit('update:mode', next);
 }
@@ -64,7 +76,6 @@ function onKeydown(event: KeyboardEvent): void {
             :class="{ selected: mode === 'expression' }"
             :aria-pressed="mode === 'expression'"
             :title="t('mode.expressionHint')"
-            :disabled="locked"
             @click="selectMode('expression')"
           >
             {{ t('mode.expression') }}
@@ -74,7 +85,7 @@ function onKeydown(event: KeyboardEvent): void {
             data-testid="mode-task"
             :class="{ selected: mode === 'task' }"
             :aria-pressed="mode === 'task'"
-            :disabled="!taskAvailable || locked"
+            :disabled="!taskAvailable"
             :title="taskAvailable ? t('mode.taskHint') : t('mode.taskPending')"
             @click="selectMode('task')"
           >
@@ -91,7 +102,6 @@ function onKeydown(event: KeyboardEvent): void {
         :value="modelValue"
         :placeholder="t('input.placeholder')"
         spellcheck="false"
-        :readonly="locked"
         aria-describedby="prompt-count"
         @input="onInput"
         @keydown="onKeydown"
@@ -100,10 +110,10 @@ function onKeydown(event: KeyboardEvent): void {
 
     <div class="pane-foot">
       <div class="foot-links">
-        <button v-if="!modelValue" type="button" class="link-btn" data-testid="input-reset" :disabled="locked" @click="emit('example')">
+        <button v-if="!modelValue" type="button" class="link-btn" data-testid="input-reset" @click="emit('example')">
           {{ t('input.example') }}
         </button>
-        <button v-else type="button" class="link-btn" data-testid="input-reset" :disabled="locked" @click="emit('clear')">
+        <button v-else type="button" class="link-btn" data-testid="input-reset" @click="emit('clear')">
           {{ t('input.clear') }}
         </button>
       </div>
@@ -127,7 +137,7 @@ function onKeydown(event: KeyboardEvent): void {
             type="button"
             class="btn btn-secondary btn-lg analyze-button"
             data-testid="analyze-button"
-            :disabled="locked || analyzing || !canAnalyze"
+            :disabled="analyzing || !canAnalyze"
             @click="emit('analyze')"
           >
             {{ analyzing ? t('analysis.analyzingLabel') : t('analysis.trigger') }}
@@ -304,10 +314,6 @@ textarea {
 textarea::placeholder {
   color: var(--input-placeholder);
   opacity: 0.82;
-}
-
-textarea[readonly] {
-  cursor: default;
 }
 
 .pane-foot {

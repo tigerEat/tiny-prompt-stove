@@ -96,6 +96,7 @@ export class AppPage {
   readonly analysisDiffInsert: Locator;
   readonly analysisCopy: Locator;
   readonly analysisUndo: Locator;
+  readonly analysisAdopt: Locator;
   readonly analysisClose: Locator;
   readonly analysisReanalyze: Locator;
   readonly analysisStop: Locator;
@@ -104,10 +105,15 @@ export class AppPage {
   readonly mobileAnalysisApply: Locator;
   readonly mobileAnalysisCopy: Locator;
   readonly mobileAnalysisUndo: Locator;
+  readonly mobileAnalysisAdopt: Locator;
   readonly mobileAnalysisStop: Locator;
   readonly mobileRevisionStop: Locator;
   readonly mobileAnalysisRetry: Locator;
   readonly mobileAnalysisClose: Locator;
+  readonly resultRegionTabs: Locator;
+  readonly showResultView: Locator;
+  readonly showAnalysisView: Locator;
+  readonly analysisBaseChanged: Locator;
 
   readonly historyRailRoot: Locator;
   readonly historyDialogRoot: Locator;
@@ -207,6 +213,7 @@ export class AppPage {
     this.analysisDiffInsert = page.getByTestId('analysis-diff-insert');
     this.analysisCopy = page.getByTestId('analysis-copy');
     this.analysisUndo = page.getByTestId('analysis-undo');
+    this.analysisAdopt = page.getByTestId('analysis-adopt');
     this.analysisClose = page.getByTestId('analysis-close');
     this.analysisReanalyze = page.getByTestId('analysis-reanalyze');
     this.analysisStop = page.getByTestId('analysis-stop');
@@ -215,10 +222,15 @@ export class AppPage {
     this.mobileAnalysisApply = page.getByTestId('mobile-analysis-apply');
     this.mobileAnalysisCopy = page.getByTestId('mobile-analysis-copy');
     this.mobileAnalysisUndo = page.getByTestId('mobile-analysis-undo');
+    this.mobileAnalysisAdopt = page.getByTestId('mobile-analysis-adopt');
     this.mobileAnalysisStop = page.getByTestId('mobile-analysis-stop');
     this.mobileRevisionStop = page.getByTestId('mobile-revision-stop');
     this.mobileAnalysisRetry = page.getByTestId('mobile-analysis-retry');
     this.mobileAnalysisClose = page.getByTestId('mobile-analysis-close');
+    this.resultRegionTabs = page.getByTestId('result-region-tabs');
+    this.showResultView = page.getByTestId('show-result-view');
+    this.showAnalysisView = page.getByTestId('show-analysis-view');
+    this.analysisBaseChanged = page.getByTestId('analysis-base-changed');
 
     this.historyRailRoot = page.getByTestId('history-rail');
     this.historyDialogRoot = page.getByTestId('history-dialog');

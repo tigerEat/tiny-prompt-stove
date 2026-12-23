@@ -7,7 +7,6 @@ import {
   normalizeRevisionText,
   parseAnalysisProblems,
   type AnalysisProblem,
-  type ProblemSeverity,
 } from '../utils/task-analysis';
 
 export interface TaskProblem extends AnalysisProblem {
@@ -53,11 +52,6 @@ const selectedCount = computed(() => selectedProblems.value.length);
 const hasEmptySelected = computed(() =>
   selectedProblems.value.some((problem) => problem.suggestion.trim().length === 0),
 );
-const severityCounts = computed<Record<ProblemSeverity, number>>(() => {
-  const counts: Record<ProblemSeverity, number> = { critical: 0, important: 0, minor: 0 };
-  for (const problem of problems.value) counts[problem.severity] += 1;
-  return counts;
-});
 const canApply = computed(
   () =>
     active.value &&
@@ -137,6 +131,7 @@ async function runAnalysis(options: TaskAnalysisOptions): Promise<void> {
         model: options.model,
         thinking: options.thinking,
         promptSlot: 'taskAnalysis',
+        stream: false,
       },
       controller.signal,
     );
@@ -224,14 +219,7 @@ function resetSuggestion(id: string): void {
 async function applySelected(): Promise<void> {
   if (!canApply.value || !context) return;
   const options = context;
-  const chosen = selectedProblems.value.map(
-    ({ severity, problem, impact, suggestion }): AnalysisProblem => ({
-      severity,
-      problem,
-      impact,
-      suggestion,
-    }),
-  );
+  const chosen = selectedProblems.value.map(({ suggestion }) => suggestion);
   const payload = buildRevisionPayload(original.value, chosen);
 
   cancelRevisionRequest();
@@ -257,6 +245,7 @@ async function applySelected(): Promise<void> {
         model: options.model,
         thinking: options.thinking,
         promptSlot: 'taskRevision',
+        stream: false,
       },
       controller.signal,
     );
@@ -310,7 +299,6 @@ export function useTaskAnalysis() {
     revisionCount,
     selectedCount,
     hasEmptySelected,
-    severityCounts,
     canApply,
     analyze: runAnalysis,
     retryAnalysis,

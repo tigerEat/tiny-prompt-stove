@@ -25,6 +25,7 @@ export const openaiProvider: ModelProvider = {
       model,
       systemPrompt: variant.systemPrompt,
       userContent: buildOptimizerUserContent(input.prompt, variant),
+      stream: input.stream,
       signal,
       onDelta: input.onDelta,
     });

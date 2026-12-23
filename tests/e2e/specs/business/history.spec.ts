@@ -49,6 +49,7 @@ test.describe('[FLOW] 历史记录闭环', { tag: ['@business', '@p1'] }, () => 
     await expect(app.saveStatus).toHaveAttribute('data-status', 'saved');
     await expect(app.resultMeta).toContainText(UI.zh.promptVersion);
     await expect(app.historyRail.promptVersion()).toHaveText('v1.0.0');
+    await expect(app.historyRail.analysisBadge()).toHaveCount(0);
 
     const rows = await readHistoryEntries(page);
     expect(rows).toHaveLength(1);
@@ -57,6 +58,7 @@ test.describe('[FLOW] 历史记录闭环', { tag: ['@business', '@p1'] }, () => 
       mode: 'expression',
       promptId: 'expression',
       promptVersion: '1.0.0',
+      fromAnalysis: false,
       original: PROMPTS.expression,
     });
     expect(rows[0].optimized).toContain(PROMPTS.expression);
@@ -86,6 +88,7 @@ test.describe('[FLOW] 历史记录闭环', { tag: ['@business', '@p1'] }, () => 
       id: HISTORY_SEED.expression.id,
       mode: 'expression',
       promptId: 'expression',
+      fromAnalysis: false,
       original: PROMPTS.historyOriginal,
       optimized: PROMPTS.historyOptimized,
     });
@@ -99,5 +102,27 @@ test.describe('[FLOW] 历史记录闭环', { tag: ['@business', '@p1'] }, () => 
     const settings = await app.openSettings();
     await expect(settings.root.getByTestId('settings-thinking')).toBeChecked();
     await settings.cancel();
+
+    // v3 -> v4: only rows produced by the analysis revision flow are marked.
+    await seedAppState(app.page, {
+      legacyV3: true,
+      settings: { modelId: 'mock', thinking: true },
+      history: [
+        { ...HISTORY_SEED.expression, promptId: 'expression', promptVersion: '1.0.0' },
+        {
+          ...HISTORY_SEED.task,
+          id: 'e2e-history-revision',
+          promptId: 'task-revision',
+          promptVersion: '1.0.0',
+        },
+      ],
+    });
+    await app.expectStatus(UI.zh.statusMock);
+    await app.historyRail.expectCount(2);
+    await expect(app.historyRail.analysisBadge(0)).toHaveCount(0);
+    await expect(app.historyRail.analysisBadge(1)).toHaveText('分析');
+    const upgraded = await readHistoryEntries(app.page);
+    expect(upgraded.find((row) => row.id === HISTORY_SEED.expression.id)?.fromAnalysis).toBe(false);
+    expect(upgraded.find((row) => row.id === 'e2e-history-revision')?.fromAnalysis).toBe(true);
   });
 });

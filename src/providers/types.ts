@@ -32,7 +32,9 @@ export interface OptimizeInput {
   mode?: PromptMode;
   /** Optional prompt slot override for task analysis / revision requests. */
   promptSlot?: PromptSlot;
-  /** Receives every chunk as it arrives; providers without streaming may ignore it. */
+  /** Whether the provider should stream increments; defaults to true. */
+  stream?: boolean;
+  /** Receives every chunk as it arrives; ignored when streaming is disabled. */
   onDelta?: (delta: StreamDelta) => void;
 }
 

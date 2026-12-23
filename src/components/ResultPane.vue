@@ -14,8 +14,9 @@ const props = defineProps<{
   phase: OptimizePhase;
   result: OptimizeResult | null;
   error: AppError | null;
-  original: string;
-  input: string;
+  hasInput: boolean;
+  /** Whether the editor text differs from the prompt behind this result. */
+  originalChanged: boolean;
   keyMissing: boolean;
   modelId: ProviderId;
   modelName?: string;
@@ -91,7 +92,7 @@ const metaText = computed(() => {
     return props.error?.status ? `HTTP ${props.error.status}` : t('result.metaError');
   }
   if (props.phase === 'success') {
-    if (props.input.trim() !== props.original.trim()) return t('result.changed');
+    if (props.originalChanged) return t('result.changed');
     const parts = [modelLabel.value];
     if (displayTime.value) parts.push(displayTime.value);
     if (props.saveStatus === 'fromHistory') parts.push(t('result.fromHistory'));
@@ -150,7 +151,7 @@ const showSettingsAction = computed(
   () => props.phase === 'error' && (props.error?.code === 'auth' || props.error?.code === 'balance'),
 );
 
-const canRetry = computed(() => props.input.trim().length > 0 && !props.keyMissing);
+const canRetry = computed(() => props.hasInput && !props.keyMissing);
 
 async function onCopy(): Promise<void> {
   if (!props.result || props.phase !== 'success') return;
@@ -254,9 +255,7 @@ async function onCopy(): Promise<void> {
             <pre class="reasoning-text is-live" data-testid="stream-reasoning-text">{{ streamReasoning }}</pre>
           </div>
 
-          <div v-if="streamText" class="stream-markdown is-live" data-testid="stream-text">
-            <MarkdownPreview :source="streamText" />
-          </div>
+          <pre v-if="streamText" class="stream-text is-live" data-testid="stream-text">{{ streamText }}</pre>
 
           <div v-else class="skeleton-lines" aria-hidden="true">
             <span class="skel w92"></span>
@@ -274,7 +273,12 @@ async function onCopy(): Promise<void> {
 
         <div v-else-if="phase === 'success' && result" class="state state-success" data-testid="result-success">
           <pre v-show="view === 'raw'" class="result-text" data-testid="result-text">{{ result.text }}</pre>
-          <MarkdownPreview v-show="view === 'preview'" :source="result.text" />
+          <!-- Keep v-show on a plain element: a directive on the component
+               would force Vue to re-render the whole preview whenever the
+               result pane updates for an unrelated reason. -->
+          <div v-show="view === 'preview'">
+            <MarkdownPreview :source="result.text" />
+          </div>
 
           <p v-if="result.truncated" class="warning-line" role="status" data-testid="truncated-warning">
             <Icon name="alert" :size="14" />
@@ -708,8 +712,14 @@ async function onCopy(): Promise<void> {
   overflow-wrap: anywhere;
 }
 
-.stream-markdown {
-  margin-bottom: 14px;
+.stream-text {
+  margin: 0 0 14px;
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: 1.75;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .warning-line,

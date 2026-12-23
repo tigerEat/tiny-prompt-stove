@@ -25,6 +25,7 @@ export const anthropicProvider: ModelProvider = {
       systemPrompt: variant.systemPrompt,
       userContent: buildOptimizerUserContent(input.prompt, variant),
       thinking: input.thinking,
+      stream: input.stream,
       signal,
       onDelta: input.onDelta,
     });

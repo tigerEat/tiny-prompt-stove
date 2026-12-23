@@ -16,7 +16,7 @@ Vue 3 + Vite + TypeScript；Dexie 4 用于 IndexedDB；vue-i18n 支持 zh-CN / e
 
 ## Product Purpose
 
-一个本地优先的提示词优化器：输入原始提示词，选择表达优化或任务优化，使用用户自己的 Key 与对应的内置系统提示词调用所选模型（DeepSeek-Flash、OpenAI、Anthropic、Qwen 或 Kimi），将优化版本与原稿并排展示，并把每一组成功的前后对照保存在浏览器存储中，刷新后仍然存在。任务优化模式下还可以先「分析问题」：模型按严重程度列出问题、影响与可编辑建议，用户勾选后由模型按所选建议改出一份临时修改稿，结果用 diff 标出与原文的差异。成功意味着整个闭环可端到端运行，模式、主题、语言和历史都能正常工作，UI 流程由 Mock E2E 覆盖；当前没有模型质量评测套件。
+一个本地优先的提示词优化器：输入原始提示词，选择表达优化或任务优化，使用用户自己的 Key 与对应的内置系统提示词调用所选模型（DeepSeek-Flash、OpenAI、Anthropic、Qwen 或 Kimi），将优化版本与原稿并排展示，并把每一组成功的前后对照保存在浏览器存储中，刷新后仍然存在。任务优化模式下还可以先「分析问题」：模型列出问题与可编辑建议，用户勾选后由模型按所选建议改出修改稿，结果用 diff 标出与原文的差异；核对后点击「应用修改稿」，修改稿写回原稿并存入历史，可以继续编辑、优化或再次分析。成功意味着整个闭环可端到端运行，模式、主题、语言和历史都能正常工作，UI 流程由 Mock E2E 覆盖；当前没有模型质量评测套件。
 
 ## Positioning
 
@@ -24,17 +24,17 @@ Vue 3 + Vite + TypeScript；Dexie 4 用于 IndexedDB；vue-i18n 支持 zh-CN / e
 
 ## Operating Context
 
-桌面浏览器、本地开发服务器、静态构建或 GitHub Pages 部署；用户自己的 API Key；中文优先、英文界面；内置提示词是 `src/prompts/optimizer.ts` 中按版本冻结的常量；Playwright E2E 使用 Mock 响应覆盖 UI、持久化与请求契约。
+桌面浏览器、本地开发服务器、静态构建或 GitHub Pages 部署；用户自己的 API Key；中文优先、英文界面；内置提示词按版本冻结在 `src/prompts/versions/`，经 `src/prompts/optimizer.ts` 注册与读取；Playwright E2E 使用 Mock 响应覆盖 UI、持久化与请求契约。
 
 ## Capabilities and Constraints
 
 - 单页：提示词模式（表达优化 / 任务优化）→ 原始提示词输入 → 模型与 Key 配置 → 优化 → 结果显示 → 自动捕获存入 IndexedDB。
-- 任务优化模式下提供「分析问题」：使用独立的「提示词问题分析助手」提示词 + `TASK_ANALYZER_IMPORTANT_NOTES` 请求结构化 `problems[]`（`severity` critical / important / minor、`problem`、`impact`、`suggestion`）；按严重程度展示问题卡片，建议文本可在卡片内编辑并恢复原文。勾选后由模型按所选建议改稿，前端只做 JSON 校验、排序、原文 / 模型输出 diff 与展示；分析与修改稿是临时内存产物，不写 IndexedDB 或历史。
-- 通过提供方接口访问模型：DeepSeek-Flash、OpenAI、Anthropic、Qwen、Kimi，另有离线 Mock 用于演示；通过 SSE 流式返回，当提供方返回推理过程时，随请求实时逐块渲染思考过程与答案，完成后将思考折叠在结果下方。OpenAI、Anthropic、Qwen、Kimi 的模型 ID 可在设置中编辑。
-- 通过 Dexie 使用 IndexedDB：`history`（`id`、`createdAt`、`modelId`、`model?`、`mode?`、`promptId?`、`promptVersion?`、`original`、`optimized`、`reasoning?`）与 `settings`（DeepSeek 的 `apiKey`、`apiKey:openai`、`apiKey:anthropic`、`apiKey:qwen`、`apiKey:kimi`、`model:openai`、`model:anthropic`、`model:qwen`、`model:kimi`、`modelId`、`thinking`、`mode`）；每个 API Key 仅在“记住 Key”开启时保存。旧历史记录会迁移为表达优化模式；v3 升级为旧记录回填 `promptId`，但 `promptVersion` 保持未记录，不猜测历史版本。
+- 任务优化模式下提供「分析问题」：使用独立的「提示词问题分析助手」提示词 + `TASK_ANALYZER_IMPORTANT_NOTES` 请求结构化 `problems[]`（仅 `problem`、`suggestion`，模型不返回严重程度与影响）；按模型返回顺序展示问题卡片，建议文本可在卡片内编辑并恢复原文。勾选后由模型按所选建议改稿，前端只做 JSON 校验、建议文本序列化、原文 / 模型输出 diff 与展示；分析过程、建议编辑与未应用的修改稿是临时内存产物，不写 IndexedDB 或历史。分析、改稿与待确认修改稿在右栏独立页签中进行，不锁定原稿输入、模式切换、优化与历史。用户在修改稿页点击「应用修改稿」后，原稿与修改稿写入历史，修改稿成为新的原稿输入并结束分析会话，可继续编辑、优化或分析新原稿。
+- 通过提供方接口访问模型：DeepSeek-Flash、OpenAI、Anthropic、Qwen、Kimi，另有离线 Mock 用于演示；优化请求通过 SSE 流式返回，当提供方返回推理过程时，随请求实时逐块渲染思考过程与答案，完成后将思考折叠在结果下方。任务分析与改稿请求使用同一提供方的非流式 JSON 响应，完整返回并校验后才渲染。OpenAI、Anthropic、Qwen、Kimi 的模型 ID 可在设置中编辑。
+- 通过 Dexie 使用 IndexedDB：`history`（`id`、`createdAt`、`modelId`、`model?`、`mode?`、`promptId?`、`promptVersion?`、`fromAnalysis?`、`original`、`optimized`、`reasoning?`）与 `settings`（DeepSeek 的 `apiKey`、`apiKey:openai`、`apiKey:anthropic`、`apiKey:qwen`、`apiKey:kimi`、`model:openai`、`model:anthropic`、`model:qwen`、`model:kimi`、`modelId`、`thinking`、`mode`）；每个 API Key 仅在“记住 Key”开启时保存。旧历史记录会迁移为表达优化模式；v3 升级为旧记录回填 `promptId`，但 `promptVersion` 保持未记录，不猜测历史版本；v4 为旧记录写入 `fromAnalysis`，仅 `task-revision` 结果为 `true`。由任务分析改稿产生的历史项在界面标注「分析」。
 - 亮色 / 暗色 / 跟随系统主题；通过 vue-i18n 提供中文 / 英文界面；偏好保存在 localStorage 中，使主题在首屏绘制前生效。
 - 历史只保存成功结果，不保存错误记录。无搜索、导出、编辑或重跑。结果可在渲染后的 Markdown 与原始源码之间切换；复制始终得到源码。
-- 表达优化、任务优化、任务分析与任务改稿提示词在 `src/prompts/optimizer.ts` 中提供，并按版本冻结在 `PROMPT_VERSIONS`；`ACTIVE_PROMPT_REFS` 选择当前版本，提示词正文与版本元数据分开管理。每次优化把所用提示词的 `promptId` 与 `promptVersion` 写入历史并显示在结果与历史项中；任务分析与改稿不写历史。当前对所有提示词和任何提供方都没有模型质量评测套件。
+- 表达优化、任务优化、任务分析与任务改稿提示词按版本冻结在 `src/prompts/versions/<提示词>-<版本>.ts`，并在 `src/prompts/optimizer.ts` 的 `PROMPT_VERSIONS` 中登记；`ACTIVE_PROMPT_REFS` 选择当前版本，每个版本模块同时保存正文与版本元数据。每次优化把所用提示词的 `promptId` 与 `promptVersion` 写入历史并显示在结果与历史项中；任务分析请求不写历史，应用修改稿后写入 `promptId: task-revision`、所用 `promptVersion` 与 `fromAnalysis: true`。当前对所有提示词和任何提供方都没有模型质量评测套件。
 - 无后端、无访问统计、无第三方脚本。静态构建通过 GitHub Pages 发布到 https://tigereat.github.io/tiny-prompt-stove/；API Key 与历史仍留在浏览器中。
 
 ## Brand Commitments

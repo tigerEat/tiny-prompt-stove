@@ -76,13 +76,15 @@ async function readEventStream(
 }
 
 /**
- * Sends one OpenAI-compatible Chat Completions request and reads its SSE stream.
- * OpenAI, Qwen (Qianwen AI platform) and Kimi (Moonshot) share this wire format; their
+ * Sends one OpenAI-compatible Chat Completions request. Streaming requests read
+ * their SSE body; non-streaming requests read the complete JSON message. OpenAI,
+ * Qwen (Qianwen AI platform) and Kimi (Moonshot) share this wire format; their
  * `*-core.ts` files pin the endpoint and provider-specific request fields.
  */
 export async function requestChatCompletions(
   request: ChatCompletionsRequest,
 ): Promise<ChatCompletionsResult> {
+  const streaming = request.stream !== false;
   const messages = [
     { role: 'system', content: request.systemPrompt },
     { role: 'user', content: request.userContent },
@@ -92,7 +94,7 @@ export async function requestChatCompletions(
     ...request.extraBody,
     model: request.model,
     messages,
-    stream: true,
+    stream: streaming,
   };
 
   let response: Response;
@@ -128,7 +130,7 @@ export async function requestChatCompletions(
 
   const contentType = response.headers.get('content-type') ?? '';
   if (contentType.toLowerCase().includes('text/event-stream')) {
-    const streamed = await readEventStream(response, request.onDelta);
+    const streamed = await readEventStream(response, streaming ? request.onDelta : undefined);
     content = streamed.text.trim();
     reasoning = streamed.reasoning.trim() || undefined;
     finishReason = streamed.finishReason;

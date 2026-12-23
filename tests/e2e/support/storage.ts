@@ -22,8 +22,9 @@ export interface SeedHistoryEntry {
   modelId: SeedModelId;
   model?: string;
   mode?: SeedPromptMode;
-  promptId?: SeedPromptMode;
+  promptId?: SeedPromptMode | 'task-revision';
   promptVersion?: string;
+  fromAnalysis?: boolean;
   original: string;
   optimized: string;
   reasoning?: string;
@@ -36,9 +37,11 @@ export interface SeedAppStateOptions {
   localStorage?: Record<string, string>;
   /**
    * Seed the pre-v3 database (native version 20), then let the app run the
-   * Dexie v3 upgrade. Ordinary tests seed v3 directly (native version 30).
+   * Dexie upgrades. Ordinary tests seed v4 directly (native version 40).
    */
   legacyV2?: boolean;
+  /** Seed the v3 database (native version 30) to exercise the v4 upgrade. */
+  legacyV3?: boolean;
 }
 
 const LEGACY_SEED_PATH = '/__e2e_seed__';
@@ -46,14 +49,15 @@ const LEGACY_SEED_PATH = '/__e2e_seed__';
 /**
  * Replaces the app's IndexedDB state and reloads the page.
  *
- * Dexie multiplies its declared schema version (3) by 10, so the native
- * IndexedDB version is 30. The native stores mirror `src/db/database.ts`
- * version 3. If the Dexie schema changes, update this helper (and the native
- * version) in the same PR. `legacyV2` seeds native version 20 so tests can
- * exercise the v3 upgrade path.
+ * Dexie multiplies its declared schema version (4) by 10, so the native
+ * IndexedDB version is 40. The native stores mirror `src/db/database.ts`
+ * version 4. If the Dexie schema changes, update this helper (and the native
+ * version) in the same PR. `legacyV2` and `legacyV3` seed earlier versions so
+ * tests can exercise the upgrade path.
  */
 export async function seedAppState(page: Page, options: SeedAppStateOptions): Promise<void> {
-  if (options.legacyV2) {
+  const legacy = options.legacyV2 || options.legacyV3;
+  if (legacy) {
     // Use a same-origin blank page so the app's Dexie connection cannot block
     // creating the old database schema.
     await page.route(`**${LEGACY_SEED_PATH}`, (route) =>
@@ -69,7 +73,17 @@ export async function seedAppState(page: Page, options: SeedAppStateOptions): Pr
   }
 
   await page.evaluate(async (seed) => {
-    const nativeVersion = seed.legacyV2 ? 20 : 30;
+    const nativeVersion = seed.legacyV2 ? 20 : seed.legacyV3 ? 30 : 40;
+    if (seed.legacyV2 || seed.legacyV3) {
+      // A test can seed several schema generations in one page; drop the newer
+      // database first so IndexedDB accepts the older native version.
+      await new Promise<void>((resolve, reject) => {
+        const request = indexedDB.deleteDatabase('tiny-prompt-stove');
+        request.onsuccess = () => resolve();
+        request.onerror = () => reject(request.error ?? new Error('Could not delete the app database'));
+        request.onblocked = () => reject(new Error('Could not delete the app database'));
+      });
+    }
     const database = await new Promise<IDBDatabase>((resolve, reject) => {
       const request = indexedDB.open('tiny-prompt-stove', nativeVersion);
       request.onupgradeneeded = () => {
@@ -117,7 +131,7 @@ export async function seedAppState(page: Page, options: SeedAppStateOptions): Pr
     }
   }, options);
 
-  if (options.legacyV2) {
+  if (legacy) {
     await page.unroute(`**${LEGACY_SEED_PATH}`);
     await page.goto('/');
   } else {

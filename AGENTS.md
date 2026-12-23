@@ -1,6 +1,6 @@
 # AGENTS.md
 
-**小炉子** 是一个本地优先的提示词优化器：输入原始提示词，按「表达优化」或「任务优化」调用所选模型（DeepSeek-Flash、OpenAI、Anthropic、Qwen、Kimi 或离线 Mock）优化（SSE 流式），左右对照原稿与优化稿，结果可在 Markdown 预览与原文间切换，成功结果写入浏览器 IndexedDB。纯前端 Vue 3 + Vite + TypeScript，无后端、无账号，静态构建通过 GitHub Pages 发布。仓库没有单元测试或 lint；UI 由 Playwright E2E 与 GitHub Actions 守护；当前没有模型质量验收套件。范围锁定在单页优化闭环：历史搜索/导出/编辑/重跑在范围外。
+**小炉子** 是一个本地优先的提示词优化器：输入原始提示词，按「表达优化」或「任务优化」调用所选模型（DeepSeek-Flash、OpenAI、Anthropic、Qwen、Kimi 或离线 Mock）优化（SSE 流式），左右对照原稿与优化稿，结果可在 Markdown 预览与原文间切换，成功结果写入浏览器 IndexedDB。任务分析与改稿走同一提供方的非流式 JSON 响应（`stream: false`）。纯前端 Vue 3 + Vite + TypeScript，无后端、无账号，静态构建通过 GitHub Pages 发布。仓库没有单元测试或 lint；UI 由 Playwright E2E 与 GitHub Actions 守护；当前没有模型质量验收套件。范围锁定在单页优化闭环：历史搜索/导出/编辑/重跑在范围外。
 
 ## 命令
 
@@ -11,8 +11,8 @@ pnpm build              # vue-tsc --noEmit && vite build，交付门禁
 pnpm typecheck
 pnpm typecheck:e2e      # E2E 代码类型检查
 pnpm test:e2e:install   # 首次安装 Playwright Chromium
-pnpm test:e2e:critical  # PR 门禁：@smoke + @p0（9 条）
-pnpm test:e2e           # 全量 49 条；preview 用 pnpm test:e2e:preview
+pnpm test:e2e:critical  # PR 门禁：@smoke + @p0（15 条）
+pnpm test:e2e           # 全量 56 条；preview 用 pnpm test:e2e:preview
 ```
 
 Node 22.12+ / pnpm 10。改完至少让 `pnpm build` 通过；UI 或流程改动加跑
@@ -21,13 +21,13 @@ Node 22.12+ / pnpm 10。改完至少让 `pnpm build` 通过；UI 或流程改动
 ## 接缝
 
 - **模型**：`src/providers/`。新模型实现 `ModelProvider` 并注册到 `registry.ts`；网络请求只发生在 `providers/` 内（OpenAI-compatible 提供方共用 `chat-completions-core.ts`，各提供方的 `*-core.ts` 固定端点与专有请求字段），组件和 composable 不直接 `fetch`。
-- **提示词**：`src/prompts/optimizer.ts`。`PROMPT_VERSIONS` 冻结每个提示词版本，`ACTIVE_PROMPT_REFS` 指向当前版本，App 只通过 `PROMPT_VARIANTS` 读取；prompt 文本只此一处。升版本必须新增版本条目并切换指针，不改旧版本正文与元数据。
+- **提示词**：`src/prompts/optimizer.ts` 是公共接缝（类型、注册表、当前指针与用户消息信封），正文按版本冻结在 `src/prompts/versions/<提示词>-<版本>.ts`，每个版本一个模块。`PROMPT_VERSIONS` 登记全部版本，`ACTIVE_PROMPT_REFS` 指向当前版本，App 只通过 `PROMPT_VARIANTS` 读取；每个版本的正文只在该版本模块中定义一次。升版本必须新增版本模块与注册条目并切换指针，不改旧版本正文与元数据。
 - **存储**：`src/db/`。Dexie schema 与升级只在 `database.ts` 改，历史和设置的读写走 `repository.ts`，组件不直接开表。
 - **界面**：`src/components/` + `src/composables/`；样式 token 在 `src/styles/tokens.css`。
 
 ## 规则
 
-1. **原文逐字保留。** `TASK_ENHANCER_SYSTEM_PROMPT` 的空行、标点、措辞都不动；已注册的提示词版本都是冻结文本，正文里的“版本”行不属于应用版本号。两个提示词版本都没有验收套件与质量证据，不得声称通过或引用不存在的分数。
+1. **原文逐字保留。** `TASK_ENHANCER_SYSTEM_PROMPT`（位于 `src/prompts/versions/task-1.0.0.ts`）的空行、标点、措辞都不动；已注册的提示词版本（`src/prompts/versions/`）都是冻结文本，正文里的“版本”行不属于应用版本号。两个提示词版本都没有验收套件与质量证据，不得声称通过或引用不存在的分数。
 2. **用户输入只进 `<task_data>`。** system prompt 和「重要说明」是 App 控制的静态文本，不拼接用户输入；信封统一由 `buildOptimizerUserContent()` 组装。
 3. **界面文案中英双语。** 每个 key 同时写进 `src/i18n/zh-CN.ts` 与 `en.ts`，组件里用 `t()`；语言切换器里的「中 / EN」「中文」是仅有的例外。
 4. **颜色只走 token。** SFC 里写 `var(--…)`，不写裸 hex；两套设计系统 FOLK TABOO（默认）与 UNCANNY 由根节点 `data-system` 切换，明暗由 `data-theme` 切换。组件只消费 semantic / atmosphere / signature / component 层，不直接读 `--folk-*` 或 `--uncanny-*` 原始值。`proof.system` 与 `proof.theme` 在 `index.html` 首屏脚本和 `useTheme.ts` 各读一份，改键或默认值要两边同步。

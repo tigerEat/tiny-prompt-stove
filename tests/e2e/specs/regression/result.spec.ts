@@ -199,12 +199,13 @@ test.describe('[REG] 结果区状态', { tag: ['@regression', '@p2'] }, () => {
 
     await app.optimize(PROMPTS.expression);
 
-    // While the fence is still unclosed the live preview keeps the code block
-    // inside the loading state instead of tearing down the result pane.
+    // Live output is plain text: even an unclosed fence is not parsed or
+    // highlighted during streaming. The final response renders as Markdown.
     await expect(app.resultLoading).toBeVisible();
     await expect(app.streamText).toBeVisible();
-    await expect(app.streamCodeBlocks).toHaveCount(1);
-    await expect(app.streamCodeSources.first()).toContainText('const a = 1;');
+    await expect(app.streamText).toContainText('```js');
+    await expect(app.streamText).toContainText('const a = 1;');
+    await expect(app.streamCodeBlocks).toHaveCount(0);
 
     await app.expectSuccess();
 

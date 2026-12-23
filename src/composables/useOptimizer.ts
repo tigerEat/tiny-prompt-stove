@@ -39,7 +39,42 @@ let cancelled = false;
 let timedOut = false;
 let previous: Snapshot | null = null;
 
+/** How often accumulated stream deltas are published to the view. */
+const LIVE_FLUSH_MS = 50;
+let pendingReasoning = '';
+let pendingText = '';
+let liveFlushTimer: number | null = null;
+
+function publishPendingLive(): void {
+  if (pendingReasoning) {
+    liveReasoning.value += pendingReasoning;
+    pendingReasoning = '';
+  }
+  if (pendingText) {
+    liveText.value += pendingText;
+    pendingText = '';
+  }
+}
+
+function clearLiveFlushTimer(): void {
+  if (liveFlushTimer !== null) {
+    window.clearTimeout(liveFlushTimer);
+    liveFlushTimer = null;
+  }
+}
+
+function scheduleLiveFlush(): void {
+  if (liveFlushTimer !== null) return;
+  liveFlushTimer = window.setTimeout(() => {
+    liveFlushTimer = null;
+    publishPendingLive();
+  }, LIVE_FLUSH_MS);
+}
+
 function clearLive(): void {
+  clearLiveFlushTimer();
+  pendingReasoning = '';
+  pendingText = '';
   liveReasoning.value = '';
   liveText.value = '';
 }
@@ -101,8 +136,12 @@ async function run(options: RunOptions): Promise<OptimizeResult | null> {
         mode: options.mode,
         onDelta: (delta) => {
           if (token !== generation) return;
-          if (delta.reasoning) liveReasoning.value += delta.reasoning;
-          if (delta.text) liveText.value += delta.text;
+          // Providers may emit many tiny deltas per frame. Accumulate them and
+          // publish at a bounded cadence so each render is a stable snapshot
+          // instead of one full re-render per SSE event.
+          if (delta.reasoning) pendingReasoning += delta.reasoning;
+          if (delta.text) pendingText += delta.text;
+          if (delta.reasoning || delta.text) scheduleLiveFlush();
         },
       },
       controller.signal,
@@ -159,8 +198,7 @@ function reset(): void {
   result.value = null;
   error.value = null;
   original.value = '';
-  liveReasoning.value = '';
-  liveText.value = '';
+  clearLive();
   previous = null;
 }
 
@@ -176,8 +214,24 @@ function setFromHistory(entry: HistoryEntry): void {
   };
   error.value = null;
   original.value = entry.original;
-  liveReasoning.value = '';
-  liveText.value = '';
+  clearLive();
+  previous = null;
+}
+
+/**
+ * Shows a revision the user accepted as the current result. The revised text
+ * becomes both the displayed result and the prompt that later actions build on.
+ */
+function setFromRevision(text: string): void {
+  generation += 1;
+  activeController?.abort();
+  activeController = null;
+  clearTimer();
+  phase.value = 'success';
+  result.value = { text };
+  error.value = null;
+  original.value = text;
+  clearLive();
   previous = null;
 }
 
@@ -193,5 +247,6 @@ export function useOptimizer() {
     cancel,
     reset,
     setFromHistory,
+    setFromRevision,
   };
 }
